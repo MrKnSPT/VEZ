@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-PT" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  html, body { height: 100%; overflow: hidden; background: #05070c; cursor: none; }
+  body { --pw: 36vw; --pnl: #0b0f18; --pnl-ink: #f4f6fb; --pnl-ink2: #b4bccb; --pnl-ink3: #6f7a8f; --pnl-line: rgba(255,255,255,.07); --chip: rgba(255,255,255,.04); }
+  body.tema-claro { --pnl: #ffffff; --pnl-ink: #0f1420; --pnl-ink2: #4b5565; --pnl-ink3: #8a94a6; --pnl-line: #e6e9ef; --chip: #f1f3f6; }
+  /* Disposição em flexbox (compatível com os browsers antigos das TVs: Tizen, webOS, Android 9) */
+  .tv { display: flex; flex-direction: column; height: 100vh; }
+  .topo { flex: 1; display: flex; min-height: 0; }
+  .topo > * { min-width: 0; }
+  body.lado-esquerda .lado { order: -1; }
+  body.sem-base .base { display: none; }
+
+  /* Zona de conteúdos */
+  .media { flex: 1; position: relative; overflow: hidden; background: #07090f; }
+  .hero { z-index: 2; pointer-events: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: center; padding: 6vh 4vw 8vh; transition: opacity 1s; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(7vw); opacity: .7; animation: flutuar 18s ease-in-out infinite alternate; }
+  .blob.a { width: 45vw; height: 45vw; background: var(--brand); top: -15vw; left: -10vw; }
+  .blob.b { width: 35vw; height: 35vw; background: hsl(calc(var(--brand-h, 15) + 40), 90%, 55%); bottom: -15vw; right: -5vw; animation-delay: -6s; opacity: .35; }
+  @keyframes flutuar { to { transform: translate(6vw, 4vh) scale(1.15); } }
+  .hero > * { position: relative; }
+  .hero img.logo { height: 12vh; width: auto; border-radius: 2vh; margin-bottom: 3vh; align-self: flex-start; }
+  .hero h1 { font-size: 6vw; font-weight: 800; letter-spacing: -.04em; line-height: .95; }
+  .hero p { font-size: 2.1vw; color: rgba(255,255,255,.8); margin-top: 2.5vh; max-width: 85%; line-height: 1.3; }
+  .marca-sobre { z-index: 3; position: absolute; left: 2.5vw; top: 3vh; display: flex; align-items: center; padding: 1vh 1.4vw 1vh 1vh; background: rgba(0,0,0,.45); backdrop-filter: blur(14px); border-radius: 99px; font-size: 1.5vw; font-weight: 700; opacity: 0; transition: opacity .6s; }
+  .marca-sobre img { height: 5vh; border-radius: 99px; margin-right: 1vw; }
+  .marca-sobre.on { opacity: 1; }
+  .ticker { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 6.5vh; background: linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.45)); backdrop-filter: blur(10px); overflow: hidden; display: flex; align-items: center; }
+  .ticker span { white-space: nowrap; padding-left: 100%; font-size: 2.8vh; font-weight: 500; animation: rolar 28s linear infinite; }
+  @keyframes rolar { to { transform: translateX(-100%); } }
+
+  /* Faixa de texto / notícias (em todas as disposições) e canto com meteorologia, relógio ou QR */
+  .faixa { flex: none; height: 6.5vh; display: flex; align-items: center; overflow: hidden; background: #0b0f18; color: #fff; border-top: 1px solid rgba(255,255,255,.08); }
+  .faixa .etq { flex: none; height: 100%; display: flex; align-items: center; padding: 0 1.6vw; background: var(--brand); color: #fff; font-weight: 800; font-size: 2.3vh; letter-spacing: .08em; text-transform: uppercase; position: relative; z-index: 1; }
+  .faixa .rolo { flex: 1; overflow: hidden; white-space: nowrap; }
+  .faixa .rolo span { display: inline-block; white-space: nowrap; padding-left: 100%; font-size: 2.9vh; font-weight: 500; animation: rolar var(--dur, 40s) linear infinite; }
+  .faixa .rolo i { font-style: normal; color: var(--brand); margin: 0 1.4vw; }
+  .canto { position: absolute; z-index: 5; padding: 1.4vh 1.6vw; border-radius: 2vh; background: rgba(0,0,0,.5); backdrop-filter: blur(14px); color: #fff; display: flex; align-items: center; }
+  .canto.sup-dir { top: 3vh; right: 2vw; } .canto.sup-esq { top: 3vh; left: 2vw; } .canto.inf-dir { bottom: 3vh; right: 2vw; } .canto.inf-esq { bottom: 3vh; left: 2vw; }
+  .canto .ce { font-size: 6vh; line-height: 1; margin-right: 1vw; } .canto b { display: block; font-size: 4.4vh; font-weight: 800; line-height: 1; } .canto span { font-size: 1.8vh; opacity: .85; }
+  .canto img.cq { height: 12vh; background: #fff; border-radius: 1vh; padding: .4vh; margin-right: 1vw; } .canto img.cl { height: 9vh; border-radius: 1.4vh; }
+  body.com-canto .marca-sobre { display: none; }
+
+  /* Painel de chamadas */
+  .lado { width: var(--pw); flex: none; display: flex; flex-direction: column; background: var(--pnl); color: var(--pnl-ink); border-left: 1px solid var(--pnl-line); }
+  body.lado-esquerda .lado { border-left: 0; border-right: 1px solid var(--pnl-line); }
+  .agora { position: relative; padding: 4.5vh 2.4vw 4vh; background: var(--c, var(--brand)); color: #fff; overflow: hidden; transition: background .6s; }
+  .agora::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: radial-gradient(80% 120% at 100% 0, rgba(255,255,255,.25), transparent 60%); pointer-events: none; }
+  .agora .lbl { font-size: 1.25vw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .85; display: flex; align-items: center; }
+  .agora .lbl i { margin-right: .6vw; width: .9vw; height: .9vw; border-radius: 50%; background: #fff; animation: pisca 1.6s infinite; }
+  .agora .cod { font-size: calc(var(--pw) * .27); font-weight: 900; letter-spacing: -.05em; line-height: .95; margin: 1.6vh 0 1.2vh; position: relative; z-index: 1; white-space: nowrap; }
+  .agora .bal { font-size: calc(var(--pw) * .07); font-weight: 700; position: relative; z-index: 1; display: flex; align-items: center; }
+  .agora .bal svg, #flash .bal svg { margin-right: .8vw; }
+  .agora.pulsar { animation: pulsar .9s ease-in-out 4; }
+  @keyframes pulsar { 50% { filter: brightness(1.35); transform: scale(1.015); } }
+  .lista { flex: 1; display: flex; flex-direction: column; padding: 1.6vh 0; min-height: 0; }
+  .lista .cab { display: flex; justify-content: space-between; padding: 0 2.4vw 1.2vh; font-size: 1vw; letter-spacing: .12em; text-transform: uppercase; color: var(--pnl-ink3); font-weight: 700; }
+  #lista { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .lista .it { flex: 1; max-height: 12vh; display: flex; justify-content: space-between; align-items: center; padding: 0 2.4vw; border-top: 1px solid var(--pnl-line); animation: entrar .5s ease both; }
+  .lista .it b { font-size: calc(var(--pw) * .095); font-weight: 800; letter-spacing: -.03em; }
+  .lista .it span { font-size: calc(var(--pw) * .05); color: var(--pnl-ink2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- Visual moderno (compatível com os browsers das TVs) ---- */
+  .agora .cod, .lista .it b, .hero h1, #flash .cod, .chip .l { font-family: var(--font-display); }
+  .agora .cod { animation: codEntrar .8s var(--ease-out) both; }
+  @keyframes codEntrar { from { opacity: 0; transform: translateY(3vh) scale(.94); } }
+  .agora { box-shadow: inset 0 -1px 0 rgba(255,255,255,.12); }
+  .lista-vazia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--pnl-ink3); font-size: calc(var(--pw) * .042); font-weight: 600; line-height: 1.35; padding: 2vh 2vw; }
+  .lista-vazia .lv-ico { font-size: calc(var(--pw) * .1); margin-bottom: 1.4vh; opacity: .8; }
+  .lista .it { transition: background .4s; } .lista .it:first-child { background: linear-gradient(90deg, rgba(255,255,255,.035), transparent); }
+
+  /* Disposição: só senhas */
+  body.l-senhas .media { display: none; }
+  body.l-senhas .lado { width: auto; flex: 1; }
+  body.l-senhas .lado { flex-direction: row; border: 0; }
+  body.l-senhas .agora { flex: 0 0 46%; display: flex; flex-direction: column; justify-content: center; padding: 6vh 4vw; }
+  body.l-senhas .agora .lbl { font-size: 2vw; }
+  body.l-senhas .agora .cod { font-size: 15vw; }
+  body.l-senhas .agora .bal { font-size: 4vw; }
+  body.l-senhas .lista { padding: 4vh 0; }
+  body.l-senhas .lista .cab { font-size: 1.4vw; padding: 0 3vw 2vh; }
+  body.l-senhas #lista { display: flex; flex-direction: row; flex-wrap: wrap; align-content: stretch; }
+  body.l-senhas #lista .it { width: 50%; box-sizing: border-box; flex: none; }
+  body.l-senhas.lista-1 #lista .it { width: 100%; }
+  body.l-senhas .lista .it { max-height: none; padding: 0 3vw; }
+  body.l-senhas .lista { min-width: 0; } body.l-senhas .lista .cab span:last-child { display: none; }
+  body.l-senhas .lista .it { flex-direction: column; justify-content: center; align-items: flex-start; border-left: 1px solid var(--pnl-line); }
+  body.l-senhas .lista .it b { font-size: 5vw; line-height: 1; } body.l-senhas .lista .it span { font-size: 2vw; }
+
+  /* Disposição: conteúdos em ecrã inteiro */
+  body.l-conteudos .lado { position: fixed; z-index: 6; right: 2.4vw; top: 3vh; width: calc(var(--pw) * .82); border: 0; border-radius: 2.4vh; overflow: hidden; box-shadow: 0 3vh 8vh rgba(0,0,0,.55); background: color-mix(in srgb, var(--pnl) 88%, transparent); backdrop-filter: blur(20px); }
+  body.l-conteudos.lado-esquerda .lado { right: auto; left: 2.4vw; }
+  body.l-conteudos.lado-esquerda .marca-sobre { left: auto; right: 2.5vw; }
+  body.l-conteudos .lista .it { max-height: 9vh; min-height: 7vh; }
+  body.l-conteudos .agora { padding: 3vh 2vw; }
+
+  /* Disposição: só conteúdos (sinalização digital) */
+  body.l-sinalizacao .lado, body.l-sinalizacao .base { display: none; }
+  .relogio-sobre { position: fixed; z-index: 6; right: 2.5vw; top: 3vh; padding: 1.2vh 1.6vw; border-radius: 2vh; background: rgba(0,0,0,.45); backdrop-filter: blur(14px); color: #fff; text-align: right; display: none; }
+  .relogio-sobre b { display: block; font-size: 4.6vh; font-weight: 800; letter-spacing: -.02em; line-height: 1; } .relogio-sobre span { font-size: 1.7vh; opacity: .8; }
+  body.l-sinalizacao.com-relogio .relogio-sobre { display: block; }
+  body.sem-balcao .agora .bal, body.sem-balcao .lista .it span, body.sem-balcao .lista .cab span:last-child, body.sem-balcao #fBal { display: none !important; }
+
+  /* Barra inferior */
+  .base { height: 15vh; flex: none; display: flex; align-items: center; background: var(--pnl); color: var(--pnl-ink); border-top: 1px solid var(--pnl-line); }
+  .filas { flex: 1; display: flex; padding: 0 2.5vw; overflow: hidden; min-width: 0; }
+  .chip + .chip { margin-left: 1.2vw; }
+  .chip { display: flex; align-items: center; padding: 1.6vh 1.4vw; border-radius: 2vh; background: var(--chip); border: 1px solid var(--pnl-line); flex: none; }
+  .chip .l { margin-right: 1vw; width: 5vh; height: 5vh; border-radius: 1.3vh; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2.6vh; color: #fff; background: var(--c); }
+  .pri-tv { margin-left: 1vw; font-size: 2vh; } .chip .pri-tv .simb-pri { color: #fff; font-size: 2vh; }
+  .chip b { display: block; font-size: 2.4vh; font-weight: 700; } .chip span { font-size: 1.9vh; color: var(--pnl-ink2); }
+  .qr { display: flex; align-items: center; padding: 0 2vw; border-left: 1px solid var(--pnl-line); height: 100%; flex: none; }
+  .qr img { margin-right: 1.2vw; height: 11vh; border-radius: 1vh; background: #fff; padding: .4vh; }
+  .qr b { display: block; font-size: 2.3vh; } .qr span { font-size: 1.8vh; color: var(--pnl-ink2); }
+  .hora { padding: 0 2.5vw; text-align: right; border-left: 1px solid var(--pnl-line); height: 100%; display: flex; flex-direction: column; justify-content: center; flex: none; }
+  .hora b { font-size: 5.6vh; font-weight: 800; letter-spacing: -.02em; } .hora span { font-size: 1.8vh; color: var(--pnl-ink2); }
+
+  /* Chamada em destaque */
+  #flash { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; background: var(--c); color: #fff; overflow: hidden; }
+  #flash.show { display: flex; animation: entraFlash .5s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes entraFlash { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+  #flash .anel { position: absolute; width: 40vw; height: 40vw; border-radius: 50%; border: .6vw solid rgba(255,255,255,.35); animation: onda 2s ease-out infinite; }
+  #flash .anel:nth-child(2) { animation-delay: .66s; } #flash .anel:nth-child(3) { animation-delay: 1.33s; }
+  @keyframes onda { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+  #flash .t { font-size: 3vw; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; opacity: .9; position: relative; }
+  #flash .cod { font-size: 26vw; font-weight: 900; letter-spacing: -.06em; line-height: .9; position: relative; animation: pop .7s .15s cubic-bezier(.2,.9,.3,1.3) both; }
+  #flash .bal { position: relative; display: flex; align-items: center; font-size: 5vw; font-weight: 800; padding: 1.5vh 3vw; border-radius: 99px; background: rgba(0,0,0,.18); animation: entrar .6s .4s both; }
+
+  #ativar { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; cursor: pointer; font-size: 3vw; font-weight: 700; text-align: center; }
+  #ativar small { margin-top: 2vh; font-size: 1.3vw; font-weight: 400; color: var(--ink-2); max-width: 60vw; }
+  #urgente { position: fixed; left: 0; right: 0; top: 0; z-index: 1500; align-items: center; justify-content: center; padding: 2.4vh 3vw; font-size: 4vh; font-weight: 800; color: #fff; background: #dc2626; text-align: center; box-shadow: 0 1vh 4vh rgba(0,0,0,.4); }
+  #urgente.info { background: var(--brand); } #urgente i { font-style: normal; margin-right: 1.5vw; display: inline-block; animation: pulsarU 1.4s infinite; }
+  @keyframes pulsarU { 50% { transform: scale(1.2); } }
+  /* ---- Ecrã na vertical (TV em pé): conteúdos em cima, chamadas em baixo ---- */
+  @media (orientation: portrait) {
+    body { --pw: 64vw; }
+    .topo { flex-direction: column; }
+    body:not(.l-senhas) .lado { width: auto; flex: 0 0 auto; max-height: 46vh; border-left: 0; border-top: 1px solid var(--pnl-line); flex-direction: row; }
+    body.lado-esquerda:not(.l-senhas) .lado { border-right: 0; border-bottom: 1px solid var(--pnl-line); }
+    body:not(.l-senhas) .agora { flex: 0 0 55%; display: flex; flex-direction: column; justify-content: center; padding: 3vh 5vw; }
+    body:not(.l-senhas) .agora .lbl { font-size: 2.4vw; } body:not(.l-senhas) .agora .lbl i { width: 1.6vw; height: 1.6vw; margin-right: 1.4vw; }
+    body:not(.l-senhas) .agora .cod { font-size: 17vw; } body:not(.l-senhas) .agora .bal { font-size: 5vw; }
+    body:not(.l-senhas) .lista { flex: 1; padding: 1.5vh 0; } body:not(.l-senhas) .lista .cab { font-size: 1.8vw; padding: 0 3vw 1vh; }
+    body:not(.l-senhas) .lista .it { padding: 0 3vw; } body:not(.l-senhas) .lista .it b { font-size: 6vw; } body:not(.l-senhas) .lista .it span { font-size: 3.4vw; }
+    .hero h1 { font-size: 10vw; } .hero p { font-size: 3.6vw; } .hero img.logo { height: 9vh; }
+    .marca-sobre { font-size: 2.8vw; } .faixa .rolo span { font-size: 2.2vh; } .faixa .etq { font-size: 1.8vh; }
+    .canto b { font-size: 3.4vh; } .canto .ce { font-size: 4.6vh; } .canto img.cq { height: 9vh; }
+    body.l-senhas .lado { flex-direction: column; } body.l-senhas .agora { flex: 0 0 45%; }
+    body.l-senhas .agora .lbl { font-size: 3.4vw; } body.l-senhas .agora .cod { font-size: 26vw; } body.l-senhas .agora .bal { font-size: 7vw; }
+    body.l-senhas .lista .cab { font-size: 2.6vw; } body.l-senhas #lista .it b { font-size: 9vw; } body.l-senhas #lista .it span { font-size: 4.4vw; }
+    .base { height: auto; flex-wrap: wrap; padding: 1.2vh 0 0; }
+    .base .filas { flex: 0 0 100%; flex-wrap: wrap; padding: 0 3vw 1.2vh; }
+    .chip { margin: 0 1.4vw .8vh 0; padding: 1vh 1.6vw; } .chip + .chip { margin-left: 0; }
+    .chip .l { width: 3.2vh; height: 3.2vh; font-size: 1.8vh; border-radius: .9vh; margin-right: 1.4vw; }
+    .chip b { font-size: 1.6vh; } .chip span { font-size: 1.3vh; } .pri-tv, .chip .pri-tv .simb-pri { font-size: 1.4vh; }
+    .qr { flex: 1; border-left: 0; border-top: 1px solid var(--pnl-line); height: auto; padding: 1vh 3vw; }
+    .qr img { height: 6.5vh; margin-right: 2.4vw; } .qr b { font-size: 1.6vh; } .qr span { font-size: 1.3vh; }
+    .base .hora { border-top: 1px solid var(--pnl-line); padding: 1vh 3vw; height: auto; }
+    .base .hora b { font-size: 3.6vh; } .base .hora span { font-size: 1.3vh; }
+  }
+
+</style>
+</head>
+<body>
+<div id="apagado" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#000;z-index:2000;cursor:none"></div>
+<div id="urgente" style="display:none"><i>📢</i><span id="urgTxt"></span></div>
+<div class="tv"><div class="topo">
+  <div class="media" id="media">
+    <div class="hero" id="hero"><div class="blob a"></div><div class="blob b"></div><img class="logo" id="hLogo" hidden alt=""><h1 id="hNome"></h1><p id="hMsg"></p></div>
+    <div class="marca-sobre" id="marca"><img id="mLogo" hidden alt=""><span id="mNome"></span></div>
+    <div class="ticker" id="tickerBox" hidden><span id="ticker"></span></div>
+    <div class="canto" id="canto" hidden></div>
+  </div>
+  <div class="lado" id="lado">
+    <div class="agora" id="agora"><div class="lbl"><i></i><span id="tAtual">A atender</span></div><div class="cod" id="cod">···</div><div class="bal" id="bal">&nbsp;</div></div>
+    <div class="lista" id="listaBox"><div class="cab"><span id="tLista">Chamadas anteriores</span><span>Balcão</span></div><div id="lista"></div></div>
+  </div></div>
+  <div class="faixa" id="faixa" hidden><div class="etq" id="faixaEtq"></div><div class="rolo"><span id="faixaTxt"></span></div></div>
+  <div class="base" id="base">
+    <div class="filas" id="filas"></div>
+    <div class="qr" id="qr" hidden><img id="qrImg" alt=""><div><b>Tire a senha<br>no telemóvel</b><span>Aponte a câmara</span></div></div>
+    <div class="hora" id="horaBox"><b id="hora"></b><span id="data"></span></div>
+  </div>
+</div>
+<div class="relogio-sobre" id="relSobre"><b id="hora2"></b><span id="data2"></span></div>
+<div id="flash"><div class="anel"></div><div class="anel"></div><div class="anel"></div><div class="t">Senha</div><div class="cod" id="fCod"></div><div class="bal" id="fBal"></div></div>
+<div id="ativar">🔊 Toque para ativar o som<small>Em TVs/mini-PCs: abra o Chrome com --autoplay-policy=no-user-gesture-required e acrescente &amp;som=auto ao endereço.</small></div>
+
+<script src="/vez.js"></script>
+<script>
+  // ---- TV montada na vertical que não consegue rodar a imagem: o Vez roda tudo (90° ou 270°).
+  // Esta página fica só como "moldura" rodada e mostra a TV verdadeira lá dentro, com o ecrã em pé.
+  (function () {
+    var P = new URLSearchParams(location.search), chave = 'vez:tv:' + P.get('loja') + ':' + (P.get('tv') || '1');
+    if (P.get('rodado') === '1' || P.get('semRodar') === '1') return;
+    var e = null;
+    try { var x = new XMLHttpRequest(); x.open('GET', '/api/loja/' + encodeURIComponent(P.get('loja') || 'demo'), false); x.send(); if (x.status === 200) e = JSON.parse(x.responseText); } catch (er) {}
+    if (!e) { try { e = JSON.parse(localStorage.getItem(chave)); } catch (er) {} }
+    var tv = e && e.loja && (e.loja.tvs.filter(function (t) { return t.id === (P.get('tv') || '1'); })[0] || e.loja.tvs[0]);
+    var o = tv && tv.orientacao; if (o !== 'rodar90' && o !== 'rodar270') return;
+    window.VEZ_MOLDURA = true;
+    var u = new URL(location.href); u.searchParams.set('rodado', '1');
+    var f = document.createElement('iframe'); f.src = u.href; f.setAttribute('allow', 'autoplay; fullscreen');
+    var rodar = function (v) { f.style.transform = v === 'rodar90' ? 'translateX(100vw) rotate(90deg)' : 'translateY(100vh) rotate(-90deg)'; };
+    f.style.cssText = 'position:fixed;left:0;top:0;border:0;width:100vh;height:100vw;transform-origin:0 0;background:#000'; rodar(o);
+    document.body.innerHTML = ''; document.body.appendChild(f);
+    // A TV lá dentro avisa quando a orientação muda no backoffice
+    addEventListener('message', function (m) { var v = m.data && m.data.vezOrientacao; if (!v) return; if (v === 'rodar90' || v === 'rodar270') rodar(v); else location.reload(); });
+  })();
+</script>
+<script>
+  if (window.VEZ_MOLDURA) throw 'moldura'; // esta página é só a moldura rodada: a TV corre no iframe
+  const lig = indicadorLigacao();
+  const TV_ID = params.get('tv');
+  const PREVIEW = params.get('preview') === '1'; // dentro do backoffice: sem som
+  if (PREVIEW && window.top === window) { const m = document.createElement('div'); m.textContent = 'Pré-visualização (sem som) · para usar na loja, ative a TV com /player';
+    m.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:999;background:#ff2d75;color:#fff;font:700 14px system-ui;padding:8px 14px;border-radius:99px'; document.body.appendChild(m); }
+  let tv = null, cores = {}, filaFlash = [], aMostrar = false, temMensagem = false;
+  if (params.get('som') === 'auto' || PREVIEW) $('ativar').remove();
+  else $('ativar').onclick = () => { $('ativar').remove(); speechSynthesis.getVoices(); chime(); };
+
+  const fechadoTv = () => !!(est && est.loja.aberta === false && est.loja.horario);
+  const soConteudos = () => !!(est && ((est.loja.modulos && est.loja.modulos.senhas === false) || (fechadoTv() && est.loja.horario.foraTv === 'conteudos')));
+  const visivel = filaId => !tv.filas.length || tv.filas.includes(filaId);
+
+  function aplicarConfig(t) {
+    const b = document.body;
+    const layout = soConteudos() ? 'sinalizacao' : t.layout; // lojas só com conteúdos
+    b.className = `l-${layout} lado-${t.lado} tema-${t.tema}`;
+    b.classList.toggle('sem-balcao', !t.mostrarBalcao);
+    b.classList.toggle('com-relogio', t.mostrarRelogio);
+    b.style.setProperty('--pw', t.largura + 'vw');
+    const temBase = t.mostrarFilas || (t.mostrarQr && est && est.loja.senhaRemota) || t.mostrarRelogio;
+    b.classList.toggle('sem-base', !temBase);
+    b.classList.toggle('lista-1', t.nLista <= 2);
+    b.classList.add('img-' + (t.ajusteImagens || 'esticar'));
+    b.classList.toggle('com-canto', !!(t.canto && t.canto.tipo !== 'nenhum'));
+    $('listaBox').hidden = !t.mostrarLista;
+    $('filas').hidden = !t.mostrarFilas; $('horaBox').hidden = !t.mostrarRelogio;
+    $('tAtual').textContent = t.tituloAtual; $('tLista').textContent = t.tituloLista;
+  }
+
+  let est = null;
+  // Estado para o painel do fornecedor (o leitor envia-o a cada minuto)
+  window.vezEstado = function () { return { ultimaChamada: est && est.chamadas[0] ? est.chamadas[0].codigo : '', conteudo: (document.querySelector('.slide.on') || {}).title || '' }; };
+  function render(e) {
+    try { localStorage.setItem(`vez:tv:${LOJA}:${TV_ID || '1'}`, JSON.stringify(e)); } catch {}
+    est = e;
+    tv = e.loja.tvs.find(x => x.id === TV_ID) || e.loja.tvs[0];
+    // Orientação mudou no backoffice: dentro da moldura avisa a moldura; fora dela recarrega para rodar
+    const rodar = /^rodar/.test(tv.orientacao || '');
+    if (params.get('rodado') === '1' && window.parent !== window) parent.postMessage({ vezOrientacao: tv.orientacao || 'horizontal' }, '*');
+    else if (rodar && params.get('semRodar') !== '1') { location.reload(); return; }
+    aplicarMarca(e.loja); aplicarConfig(tv);
+    // Fora de horas: ecrã preto (poupa energia) · Mensagem urgente por cima de tudo
+    $('apagado').style.display = fechadoTv() && e.loja.horario.foraTv === 'desligar' ? 'block' : 'none';
+    var urg = e.loja.urgente;
+    $('urgente').style.display = urg ? 'flex' : 'none';
+    if (urg) { $('urgente').className = urg.tipo === 'info' ? 'info' : ''; $('urgTxt').textContent = urg.texto; }
+    document.title = `${tv.nome} · ${e.loja.nome}`;
+    cores = {}; e.filas.forEach(f => { cores[f.id] = f.cor; });
+    $('hNome').textContent = e.loja.nome; $('mNome').textContent = e.loja.nome;
+    $('hNome').hidden = !tv.mostrarMarca;
+    $('hMsg').textContent = e.loja.mensagem || 'Bem-vindo!'; $('hMsg').hidden = !tv.mostrarMensagem;
+    [$('hLogo'), $('mLogo')].forEach(i => { i.hidden = !e.loja.logo || !tv.mostrarMarca; if (e.loja.logo) i.src = e.loja.logo; });
+    $('ticker').textContent = ''; temMensagem = false; // a mensagem passa agora na faixa (configurável por TV)
+    renderExtras();
+
+    const chamadas = e.chamadas.filter(c => visivel(c.fila));
+    const u = chamadas[0];
+    const novoCod = u ? u.codigo : '···';
+    if ($('cod').textContent !== novoCod) { const c = $('cod'); c.textContent = novoCod; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+    $('bal').innerHTML = u ? `${icone('seta')} ${esc(u.balcaoNome)}` : 'Aguarde a sua vez';
+    if (!u) $('agora').querySelector('.bal').style.display = 'flex'; else $('agora').querySelector('.bal').style.display = '';
+    $('agora').style.setProperty('--c', u ? cores[u.fila] : 'var(--brand)');
+    $('lista').innerHTML = chamadas.slice(1, 1 + tv.nLista).map((c, i) =>
+      `<div class="it" style="animation-delay:${i * 60}ms"><b style="color:${esc(cores[c.fila])}">${esc(c.codigo)}</b><span>${esc(c.balcaoNome)}</span></div>`).join('')
+      || '<div class="lista-vazia"><div class="lv-ico">✨</div><div>As próximas chamadas<br>aparecem aqui</div></div>';
+    const cols = tv.nLista <= 2 ? 1 : 2;
+    const linhas = Math.ceil(tv.nLista / cols);
+    [].forEach.call($('lista').children, it => { it.style.height = tv.layout === 'senhas' ? (100 / linhas) + '%' : ''; });
+    const vP = tv.mostrarPessoas !== false, vT = tv.mostrarEspera !== false;
+    const filaInfo = f => !vP && !vT ? '' : `<span>${!f.emEspera ? 'Sem espera' : vP ? `${f.emEspera} em espera${vT ? ` · ~${f.esperaEstimadaMin} min` : ''}` : `~${f.esperaEstimadaMin} min de espera`}</span>`;
+    $('filas').innerHTML = e.filas.filter(f => f.ativa !== false && visivel(f.id)).map(f => `<div class="chip" style="--c:${esc(f.cor)}"><div class="l">${esc(f.prefixo)}</div>
+      <div><b>${esc(f.nome)}</b>${filaInfo(f)}</div>${f.prioridade && f.simbolos !== false ? `<div class="pri-tv">${htmlSimbolosPri()}</div>` : ''}</div>`).join('');
+    $('qr').hidden = !(e.loja.senhaRemota && tv.mostrarQr);
+    const qrUrl = `/qr.svg?d=${encodeURIComponent(`${e.urlPublica}/entrar?loja=${e.loja.id}`)}`;
+    if ($('qrImg').getAttribute('src') !== qrUrl) $('qrImg').src = qrUrl;
+    const media = tv.layout === 'senhas' && !soConteudos() ? [] : (e.loja.media || []).filter(m => !tv.conteudos || tv.conteudos.includes(m.id));
+    rotador.definir(media);
+  }
+
+  // ---- Faixa e canto: dados externos (notícias, meteorologia) atualizados a cada 10 min
+  let extras = {}, extrasChave = '', extrasT;
+  function carregarExtras() {
+    clearTimeout(extrasT);
+    fetch(`/api/loja/${encodeURIComponent(LOJA)}/extras?tv=${encodeURIComponent(tv.id)}`).then(r => r.json()).then(d => { extras = d || {}; renderExtras(true); }).catch(() => {});
+    extrasT = setTimeout(carregarExtras, 10 * 60e3);
+  }
+  function renderExtras(soDados) {
+    if (!tv || !est) return;
+    const f = tv.faixa || { tipo: 'nenhuma' }, c = tv.canto || { tipo: 'nenhum' };
+    const k = JSON.stringify([f, c]); if (!soDados && k !== extrasChave) { extrasChave = k; extras = {}; if (f.tipo === 'noticias' || f.tipo === 'ambos' || c.tipo === 'tempo') carregarExtras(); }
+    const partes = [];
+    if ((f.tipo === 'mensagem' || f.tipo === 'ambos') && est.loja.mensagem) partes.push(est.loja.mensagem);
+    if ((f.tipo === 'noticias' || f.tipo === 'ambos') && extras.noticias) partes.push.apply(partes, extras.noticias);
+    $('faixa').hidden = f.tipo === 'nenhuma' || !partes.length;
+    $('faixaEtq').textContent = f.tipo === 'mensagem' ? est.loja.nome : 'Notícias'; $('faixaEtq').hidden = f.tipo === 'mensagem';
+    const html = partes.map(esc).join('<i>●</i>');
+    if ($('faixaTxt').innerHTML !== html) { $('faixaTxt').innerHTML = html; $('faixaTxt').style.setProperty('--dur', Math.max(20, Math.round(html.length / 7)) + 's'); }
+    const ca = $('canto'); ca.className = 'canto ' + c.posicao;
+    let h = '';
+    if (c.tipo === 'relogio') h = `<div><b id="cHora"></b><span id="cData"></span></div>`;
+    if (c.tipo === 'tempo' && extras.tempo) { const tw = tempoDe(extras.tempo.codigo); h = `<div class="ce">${tw[0]}</div><div><b>${Math.round(extras.tempo.temp)}°</b><span>${esc(String(extras.tempo.local || '').split(',')[0])}</span></div>`; }
+    if (c.tipo === 'qr' && est.loja.senhaRemota) h = `<img class="cq" src="/qr.svg?d=${encodeURIComponent(`${est.urlPublica}/entrar?loja=${est.loja.id}`)}" alt=""><div><b style="font-size:2.6vh">Tire a senha</b><span>no telemóvel</span></div>`;
+    if (c.tipo === 'logo' && est.loja.logo) h = `<img class="cl" src="${esc(est.loja.logo)}" alt="">`;
+    if (ca.dataset.h !== h) { ca.innerHTML = h; ca.dataset.h = h; }
+    ca.hidden = !h; relogio();
+  }
+
+  const rotador = new Rotador($('media'), $('marca'), n => {
+    $('hero').style.opacity = n ? 0 : 1; $('marca').classList.toggle('on', n > 0 && !!tv && tv.mostrarMarca);
+    $('tickerBox').hidden = !temMensagem || !n;
+  });
+
+  function onChamada(c) { if (!tv || !visivel(c.fila) || tv.layout === 'sinalizacao' || soConteudos()) return; filaFlash.push(c); if (!aMostrar) mostrar(); }
+  function anunciarVoz(c) {
+    if (PREVIEW || !tv.voz) return;
+    const fObj = est && est.filas.find(f => f.id === c.fila); const fila = fObj ? fObj.nome : '';
+    const txt = textoVoz(tv, c, fila), op = { genero: tv.vozGenero, velocidade: tv.vozVelocidade, equip: EQUIP };
+    const online = tv.vozTipo !== 'aparelho' && est && est.loja.vozOnline;
+    let n = 0;
+    const uma = () => {
+      n++;
+      const seguinte = () => { if (n < tv.repetirVoz) setTimeout(uma, 900); };
+      if (online) { falarOnline(LOJA, txt, op, seguinte); return; }
+      falar(txt, op); if (n < tv.repetirVoz) setTimeout(uma, 3800);
+    };
+    uma();
+  }
+  function mostrar() {
+    const c = filaFlash.shift(); if (!c) { aMostrar = false; return; }
+    aMostrar = true;
+    if (tv.som && !PREVIEW) chime();
+    setTimeout(() => anunciarVoz(c), tv.som ? 1100 : 200);
+    if (tv.destaque) {
+      $('flash').style.setProperty('--c', cores[c.fila] || 'var(--brand)');
+      $('fCod').textContent = c.codigo; $('fBal').innerHTML = `${icone('seta')} ${esc(c.balcaoNome)}`;
+      $('flash').classList.remove('show'); void $('flash').offsetWidth; $('flash').classList.add('show');
+      setTimeout(() => { $('flash').classList.remove('show'); setTimeout(mostrar, 500); }, tv.destaqueSeg * 1000);
+    } else {
+      $('agora').classList.remove('pulsar'); void $('agora').offsetWidth; $('agora').classList.add('pulsar');
+      setTimeout(mostrar, 2500 + (tv.voz ? tv.repetirVoz * 2500 : 0));
+    }
+  }
+
+  // Botão "Testar chamada" do backoffice (só na pré-visualização)
+  if (PREVIEW) window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.vezTeste) onChamada(e.data.vezTeste); });
+  // A TV só funciona com um equipamento licenciado (vindo do leitor /player) ou com sessão iniciada no backoffice
+  const EQUIP = params.get('equip') || '';
+  if (!EQUIP && params.get('local') !== '1') fetch('/api/eu').then(r => { if (!r.ok) location.replace('/player'); });
+  // Sem servidor ao abrir (internet ou servidor em baixo): continua a passar os conteúdos com o último estado conhecido
+  setTimeout(() => { if (!est) { try { const e = JSON.parse(localStorage.getItem(`vez:tv:${LOJA}:${TV_ID || '1'}`)); if (e) render(e); } catch {} } }, 3500);
+  try { if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js'); } catch {}
+  ouvir(`/api/loja/${LOJA}/eventos?tv=${encodeURIComponent(TV_ID || '1')}${PREVIEW ? '&preview=1' : ''}${EQUIP ? '&equip=' + encodeURIComponent(EQUIP) : ''}`, { estado: render, chamada: onChamada }, lig);
+  const relogio = () => { const d = new Date();
+    $('hora').textContent = d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    const t = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }); $('data').textContent = t[0].toUpperCase() + t.slice(1);
+    $('hora2').textContent = $('hora').textContent; $('data2').textContent = $('data').textContent;
+    if ($('cHora')) { $('cHora').textContent = $('hora').textContent; $('cData').textContent = d.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' }); } };
+  relogio(); setInterval(relogio, 5000);
+</script>
+</body>
+</html>

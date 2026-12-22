@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-PT" class="dark">
+<head>
+<link rel="manifest" id="manif" href="/app.webmanifest?e=balcao">
+<link rel="icon" href="/icones/vez-192.png"><link rel="apple-touch-icon" href="/icones/vez-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>(function(){var q=new URLSearchParams(location.search).get('loja');if(q)document.getElementById('manif').href='/app.webmanifest?e=balcao&loja='+encodeURIComponent(q);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(function(){});})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0d14">
+<title>Balcão · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  body { min-height: 100vh; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .top img { height: 34px; border-radius: 8px; }
+  .top h1 { font-size: 17px; font-weight: 700; flex: 1; min-width: 140px; }
+  .top select { width: auto; font-weight: 600; }
+  .estado { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 99px; background: rgba(34,197,94,.14); color: #4ade80; }
+  .estado i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .estado.pausa { background: rgba(245,158,11,.14); color: #fbbf24; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  .atual { position: relative; overflow: hidden; padding: 28px; }
+  .atual::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 0, var(--c, transparent), transparent 70%); opacity: .18; transition: .4s; pointer-events: none; }
+  .atual .topo { display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .atual .lbl { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .centro { display: flex; align-items: center; justify-content: center; gap: 32px; padding: 26px 0 30px; position: relative; flex-wrap: wrap; }
+  .anel { position: relative; width: 210px; height: 210px; flex: none; }
+  .anel svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anel circle { fill: none; stroke-width: 10; }
+  .anel .fundo { stroke: var(--surface-2); } .anel .prog { stroke: var(--c, var(--brand)); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .3s; }
+  .anel .dentro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .anel .cod { font-size: 62px; font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--c, var(--ink-3)); }
+  .anel .tempo { font-size: 15px; color: var(--ink-2); margin-top: 6px; font-weight: 600; }
+  .info h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .info p { color: var(--ink-2); margin-top: 6px; }
+  .chamar { position: relative; width: 100%; font-size: 24px; padding: 26px; border-radius: 18px; }
+  .chamar kbd, .acoes kbd { font: 600 12px var(--font); padding: 3px 7px; border-radius: 6px; background: rgba(0,0,0,.2); margin-left: 6px; opacity: .8; }
+  .acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; position: relative; }
+  .acoes .btn { padding: 16px 8px; font-size: 16px; }
+  @media (max-width: 560px) { .acoes kbd, .chamar kbd { display: none; } .anel { width: 170px; height: 170px; } .anel .cod { font-size: 48px; } }
+  .pausaBox { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 16px; align-items: center; justify-content: center; background: rgba(10,13,20,.86); backdrop-filter: blur(6px); text-align: center; padding: 20px; }
+  .pausaBox.on { display: flex; }
+  .pausaBox h3 { font-size: 28px; font-weight: 800; }
+  .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 640px) { .extra { grid-template-columns: 1fr; } }
+  .extra h3, aside h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .row { display: flex; gap: 8px; }
+
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chipF { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; cursor: pointer; border: 1.5px solid var(--line); font-weight: 600; font-size: 14px; user-select: none; transition: .15s; }
+  .chipF input { display: none; }
+  #filas.fixas .chipF { pointer-events: none; }
+  .chipF.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .chipF b { font-size: 13px; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); }
+  .prox { display: flex; flex-direction: column; }
+  .prox .it { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); animation: entrar .35s ease both; }
+  .prox .it:last-child { border: 0; }
+  .prox .it b { font-size: 18px; font-weight: 800; min-width: 64px; }
+  .prox .it .t { margin-left: auto; color: var(--ink-3); font-size: 13px; font-weight: 600; }
+  .prox .it .tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  .porFila { margin-top: 14px; position: relative; }
+  .porFila .lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; display: block; }
+  .mesaBox { margin-top: 14px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+  .mesaBox .lbl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 8px; }
+  .mesaBox .lug { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
+  .mesaBox .lug button { padding: 14px 0; border: 1px solid color-mix(in srgb, #b45309 50%, transparent); border-radius: 12px; background: color-mix(in srgb, #f59e0b 14%, transparent); color: inherit; font-size: 22px; font-weight: 800; cursor: pointer; }
+  .mesaBox .lug button small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+  .mesaBox .lug button:disabled { opacity: .35; cursor: default; }
+  .mesaBox .lug button:not(:disabled):active { transform: scale(.95); }
+  .mesaBox .row { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+  .mesaBox .row input { width: 120px; }
+  .grupos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+  .grupos div { background: color-mix(in srgb, currentColor 6%, transparent); border-radius: 10px; padding: 8px 4px; }
+  .grupos b { display: block; font-size: 20px; } .grupos span { font-size: 11px; color: var(--ink-3); }
+  .grupos em { display: block; font-style: normal; font-size: 11px; color: var(--warn, #b45309); }
+  .porFila .bts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .bFila { display: flex; align-items: center; gap: 10px; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .bFila .l { width: 30px; height: 30px; border-radius: 9px; background: var(--c); color: #fff; display: grid; place-items: center; font-weight: 900; flex: none; }
+  .bFila .n { margin-left: auto; font-size: 13px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }
+  .bFila:disabled { opacity: .4; cursor: default; }
+  .prox .it .cham { margin-left: 8px; font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 9px; border: 0; background: var(--brand); color: #fff; cursor: pointer; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini div { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+  .mini b { display: block; font-size: 22px; font-weight: 800; } .mini span { font-size: 12px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="top">
+  <img id="logo" hidden alt=""><h1 id="nome"></h1>
+  <span class="estado" id="estado"><i></i><span>Disponível</span></span>
+  <select id="balcao"></select>
+  <button class="btn ghost sm" id="bPausa"></button>
+  <button class="btn ghost sm" id="bSairB" title="Terminar sessão">Sair</button>
+</div>
+<main>
+  <section>
+    <div class="card atual" id="atual">
+      <div class="pausaBox" id="pausaBox"><div style="font-size:48px">☕</div><h3>Balcão em pausa</h3><p class="muted">Não recebe chamadas. A TV deixa de contar com este balcão nas estimativas.</p><button class="btn" id="bRetomar">Retomar atendimento</button></div>
+      <div class="topo"><span class="lbl">Em atendimento</span><span class="pill" id="filaNome">—</span></div>
+      <div class="centro">
+        <div class="anel"><svg viewBox="0 0 220 220"><circle class="fundo" cx="110" cy="110" r="100"/><circle class="prog" id="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="628.3"/></svg>
+          <div class="dentro"><div class="cod" id="cod">—</div><div class="tempo" id="tempo">livre</div></div></div>
+      </div>
+      <button class="btn chamar" id="bChamar">Chamar seguinte <kbd>Espaço</kbd></button>
+      <div class="porFila" id="porFila" hidden><span class="lbl">Ou escolha a fila</span><div class="bts" id="bFilas"></div></div>
+      <div class="mesaBox" id="mesaBox" hidden><span class="lbl">🍽️ Mesa livre — quantos lugares tem?</span>
+        <div class="lug" id="lug"></div>
+        <div class="row"><span class="muted" style="font-size:13px">Nº da mesa (opcional, aparece na TV)</span><input id="nMesa" placeholder="Ex.: 12" inputmode="numeric"></div>
+      </div>
+      <div class="acoes">
+        <button class="btn ghost" id="bRepetir"></button>
+        <button class="btn ghost" id="bTerminar"></button>
+        <button class="btn ghost" id="bAusente"></button>
+      </div>
+    </div>
+    <div class="extra">
+      <div class="card"><h3 id="hCod"></h3><div class="row"><input id="codigo" placeholder="Ex.: A012" autocomplete="off"><button class="btn sm" id="bCodigo">Chamar</button></div></div>
+      <div class="card"><h3 id="hTr"></h3><div class="row"><select id="destino"></select><button class="btn warn sm" id="bTransf">Transferir</button></div></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><h3>Filas que atendo</h3><p class="muted" id="filasNota" style="font-size:12.5px;margin:-6px 0 8px"></p><div class="chips" id="filas"></div></div>
+    <div class="card" id="cSala" hidden><h3>🍽️ Sala — grupos à espera <span class="pill" id="nPess">0</span></h3><div class="grupos" id="grupos"></div></div>
+    <div class="card"><h3>Hoje neste balcão</h3><div class="mini"><div><b id="mAt">0</b><span>atendidos</span></div><div><b id="mMed">—</b><span>tempo médio</span></div></div></div>
+    <div class="card"><h3>Próximos <span class="pill" id="nProx">0</span></h3><p class="muted" id="regra" style="font-size:12.5px;margin:-6px 0 8px"></p><div class="prox" id="prox"></div></div>
+  </aside>
+</main>
+
+<script src="/vez.js"></script>
+<script>
+  const lig = indicadorLigacao();
+  const KEY = `vez:balcao:${LOJA}`;
+  let est = null, pref = {};
+  try { pref = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch {} };
+  $('bRepetir').innerHTML = `${icone('repetir')} Repetir <kbd>R</kbd>`;
+  $('bTerminar').innerHTML = `${icone('check')} Terminar <kbd>T</kbd>`;
+  $('bAusente').innerHTML = `${icone('x')} Ausente <kbd>A</kbd>`;
+  $('hCod').innerHTML = `${icone('senha')} Chamar senha específica`;
+  $('hTr').innerHTML = `${icone('transferir')} Transferir para outra fila`;
+  $('bRetomar').innerHTML = `${icone('play')} Retomar atendimento`;
+
+  const meuBalcao = () => est?.balcoes.find(b => b.id === pref.balcao);
+    // Loja sem o módulo de senhas (só gestão de conteúdos)
+  function semSenhas(e) {
+    if (e.loja.modulos?.senhas !== false) return false;
+    document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:var(--font)"><div><div style="font-size:48px">📺</div>
+      <h2 style="margin:12px 0 6px">${esc(e.loja.nome)}</h2><p style="color:var(--ink-3)">Esta loja não usa o sistema de senhas.</p></div></div>`;
+    return true;
+  }
+  function render(e) {
+    if (semSenhas(e)) return;
+    est = e; aplicarMarca(e.loja);
+    $('nome').textContent = e.loja.nome;
+    if (e.loja.logo) { $('logo').src = e.loja.logo; $('logo').hidden = false; }
+    if (!pref.balcao || !e.balcoes.find(b => b.id === pref.balcao)) pref.balcao = e.balcoes[0]?.id;
+    // As filas de cada balcão são definidas no servidor (backoffice ou aqui) — nenhuma = todas
+    const bSrv = e.balcoes.find(b => b.id === pref.balcao);
+    pref.filas = bSrv?.filas?.length ? bSrv.filas.filter(id => e.filas.some(f => f.id === id)) : e.filas.map(f => f.id);
+    $('balcao').innerHTML = e.balcoes.map(b => `<option value="${esc(b.id)}" ${b.id === pref.balcao ? 'selected' : ''}>${esc(b.nome)}</option>`).join('');
+    $('destino').innerHTML = e.filas.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+    const fixas = !!e.loja.filasBalcaoFixas;
+    $('filas').classList.toggle('fixas', fixas);
+    $('filasNota').textContent = fixas ? '🔒 Definidas pelo gerente no backoffice' : '';
+    $('filas').innerHTML = e.filas.filter(f => !fixas || pref.filas.includes(f.id)).map(f => `<label class="chipF ${pref.filas.includes(f.id) ? 'on' : ''}" style="--c:${esc(f.cor)}">
+      <input type="checkbox" data-f="${esc(f.id)}" ${pref.filas.includes(f.id) ? 'checked' : ''}><span class="dot" style="background:${esc(f.cor)}"></span>${esc(f.nome)}<b>${f.emEspera}</b></label>`).join('');
+    const b = meuBalcao(), a = b?.atual, pausa = !!b?.pausa;
+    $('pausaBox').classList.toggle('on', pausa);
+    $('estado').classList.toggle('pausa', pausa); $('estado').querySelector('span').textContent = pausa ? 'Em pausa' : (a ? 'A atender' : 'Disponível');
+    $('bPausa').innerHTML = pausa ? `${icone('play')} Retomar` : `${icone('pausa')} Pausa`;
+    const fila = a && e.filas.find(f => f.id === a.fila);
+    $('atual').style.setProperty('--c', fila?.cor || 'transparent');
+    $('cod').textContent = a ? a.codigo : '—';
+    $('filaNome').textContent = fila ? fila.nome : 'Sem cliente';
+    ['bRepetir', 'bTerminar', 'bAusente', 'bTransf'].forEach(id => $(id).disabled = !a);
+    const total = e.filas.filter(f => pref.filas.includes(f.id)).reduce((s, f) => s + f.emEspera, 0);
+    $('bChamar').disabled = !total;
+    $('bChamar').innerHTML = total ? `Chamar seguinte ${icone('seta')} <kbd>Espaço</kbd>` : 'Sem clientes em espera';
+    const ch = e.loja.chamada, pf = id => e.filas.find(f => f.id === id)?.prefixo || id;
+    const pers = [(ch.primeiro || []).length ? (ch.primeiro || []).map(pf).join(', ') + ' primeiro' : '', (ch.sequencia || []).map(x => `${x.n} ${pf(x.fila)}`).join(' → ')].filter(Boolean).join(' · ');
+    const nomesModo = { chegada: 'ordem de chegada', prioridade: 'prioridades primeiro', proporcao: 'personalizada' + (pers ? ` (${pers})` : '') };
+    // Escolher a fila no tablet
+    const escolha = ch.escolhaBalcao !== false;
+    $('porFila').hidden = !escolha || e.filas.filter(f => f.ativa !== false && pref.filas.includes(f.id)).length < 2;
+    if (escolha) $('bFilas').innerHTML = e.filas.filter(f => f.ativa !== false && pref.filas.includes(f.id)).map(f => `<button class="bFila" style="--c:${esc(f.cor)}" data-cf="${esc(f.id)}" ${f.emEspera ? '' : 'disabled'}>
+      <span class="l">${esc(f.prefixo)}</span>${esc(f.nome)}<span class="n">${f.emEspera}</span></button>`).join('');
+    // Mesas: chamar a senha que melhor ocupa a mesa que ficou livre
+    // Só nos chamadores que o gerente configurou para gerir mesas
+    const fMesa = meuBalcao()?.mesas ? e.filas.filter(f => f.modoMesa && f.ativa !== false && pref.filas.includes(f.id)) : [];
+    $('mesaBox').hidden = $('cSala').hidden = !fMesa.length;
+    if (fMesa.length) {
+      const espM = fMesa.flatMap(f => f.mesas ? [f.mesas] : []), max = Math.max(...fMesa.map(f => f.maxPessoas || 10));
+      const g = ['1-2', '3-4', '5-6', '7+'].map(k => { const xs = espM.map(m => m.grupos.find(y => y.grupo === k)).filter(Boolean);
+        return { k, n: xs.reduce((t, y) => t + y.senhas, 0), antiga: Math.min(...xs.map(y => y.maisAntiga || Infinity)) }; });
+      const menor = (() => { const x = g.find(y => y.n); return x ? +x.k[0] : 0; })();
+      const lug = [2, 4, 6, 8, 10, 12].filter((n, i, a) => n <= Math.max(max, 2) || a[i - 1] < max);
+      $('lug').innerHTML = lug.map(n => `<button data-lug="${n}" ${menor && n >= menor ? '' : 'disabled'}>${n}<small>lugares</small></button>`).join('');
+      $('nPess').textContent = `${espM.reduce((t, m) => t + m.pessoas, 0)} pessoas`;
+      $('grupos').innerHTML = g.map(y => `<div><b>${y.n}</b><span>${y.k} pess.</span>${y.n ? `<em>${fmtMin((Date.now() - y.antiga) / 1000)}</em>` : ''}</div>`).join('');
+    }
+    if (a && (a.pessoas || a.destino)) $('filaNome').textContent = [fila?.nome, a.pessoas ? `👥 ${a.pessoas}` : '', a.destino || ''].filter(Boolean).join(' · ');
+    $('regra').textContent = `Regra: ${nomesModo[e.loja.chamada.modo]}${e.loja.chamada.maxEsperaMin ? ` · máx. ${e.loja.chamada.maxEsperaMin} min de espera` : ''}`;
+    tick(); carregarLista();
+  }
+  function tick() {
+    if (!$('tempo')) return;
+    const a = meuBalcao()?.atual;
+    if (!a) { $('tempo').textContent = 'livre'; $('prog').style.strokeDashoffset = 628.3; return; }
+    const s = (Date.now() - a.chamada) / 1000;
+    $('tempo').textContent = fmtTempo(s) + (a.chamadas > 1 ? ` · ${a.chamadas}×` : '');
+    $('prog').style.strokeDashoffset = 628.3 * (1 - Math.min(1, s / 300)); // anel completo = 5 min
+  }
+  setInterval(tick, 1000);
+
+  async function carregarLista() {
+    // Ordem real de chamada, calculada pelo servidor segundo as regras da loja
+    const [todas, espera] = await Promise.all([api('senhas'), api(`ordem?balcao=${encodeURIComponent(pref.balcao)}`)]);
+    const prio = new Set(est.filas.filter(f => f.prioridade).map(f => f.id));
+    const cor = id => est.filas.find(f => f.id === id)?.cor;
+    $('nProx').textContent = espera.length;
+    $('prox').innerHTML = espera.slice(0, 12).map(s => `<div class="it"><span class="dot" style="background:${esc(cor(s.fila))}"></span><b>${esc(s.codigo)}</b>
+      ${s.digital ? `<span class="tag">📱</span>` : ''}${prio.has(s.fila) ? `<span class="tag">prioridade</span>` : ''}${s.pessoas ? `<span class="tag" style="white-space:nowrap">👥 ${s.pessoas}</span>` : ''}<span class="t">${fmtMin((Date.now() - s.criada) / 1000)}</span>${est.loja.chamada.escolhaBalcao !== false ? `<button class="cham" data-cc="${esc(s.codigo)}">Chamar</button>` : ''}</div>`).join('')
+      || '<p class="muted" style="font-size:14px">Ninguém em espera 🎉</p>';
+    const minhas = todas.filter(s => s.balcao === pref.balcao && s.estado === 'atendida');
+    $('mAt').textContent = minhas.length;
+    $('mMed').textContent = minhas.length ? fmtTempo(minhas.reduce((t, s) => t + (s.fim - s.chamada), 0) / minhas.length / 1000) : '—';
+  }
+
+  const acao = (nome, extra, msg) => async () => {
+    try { const r = await api(nome, { balcao: pref.balcao, ...(extra?.() || {}) }); msg && toast(msg(r)); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('bChamar').onclick = acao('chamar', null, r => r && r.codigo ? `A chamar ${r.codigo}` : 'Sem clientes em espera');
+  $('bRepetir').onclick = acao('repetir', null, r => `${r.codigo} chamada novamente`);
+  $('bTerminar').onclick = acao('terminar', null, () => 'Atendimento terminado');
+  $('bAusente').onclick = acao('ausente', null, () => 'Marcada como ausente');
+  $('bTransf').onclick = acao('transferir', () => ({ fila: $('destino').value }), r => `${r.codigo} transferida`);
+  $('bCodigo').onclick = acao('chamar-codigo', () => ({ codigo: $('codigo').value.trim() }), r => { $('codigo').value = ''; return `A chamar ${r.codigo}`; });
+  $('bFilas').onclick = e => { const b = e.target.closest('[data-cf]'); if (!b) return; const f = est.filas.find(x => x.id === b.dataset.cf);
+    acao('chamar', () => ({ filas: [b.dataset.cf], manual: true }), r => r && r.codigo ? `A chamar ${r.codigo} (${f.nome})` : 'Sem clientes nesta fila')(); };
+  $('prox').onclick = e => { const b = e.target.closest('[data-cc]'); if (b) acao('chamar-codigo', () => ({ codigo: b.dataset.cc, manual: true }), r => `A chamar ${r.codigo}`)(); };
+  $('lug').onclick = e => { const b = e.target.closest('[data-lug]'); if (!b) return;
+    acao('chamar-mesa', () => ({ lugares: +b.dataset.lug, mesa: $('nMesa').value.trim() }), r => { $('nMesa').value = ''; return r && r.codigo ? `A chamar ${r.codigo} · ${r.pessoas} pessoas${r.destino ? ' → ' + r.destino : ''}` : `Nenhum grupo cabe numa mesa de ${b.dataset.lug}`; })(); };
+  $('codigo').onkeydown = e => { if (e.key === 'Enter') $('bCodigo').click(); };
+  const alternarPausa = () => acao('pausa', () => ({ pausa: !meuBalcao()?.pausa }))();
+  $('bPausa').onclick = alternarPausa; $('bRetomar').onclick = alternarPausa;
+  $('balcao').onchange = e => { pref.balcao = e.target.value; guardar(); render(est); };
+  $('filas').onchange = e => {
+    const f = e.target.dataset.f; if (!f) return;
+    const novas = e.target.checked ? [...new Set([...pref.filas, f])] : pref.filas.filter(x => x !== f);
+    if (!novas.length) { e.target.checked = true; return toast('O balcão tem de atender pelo menos uma fila', true); }
+    api('balcao-filas', { balcao: pref.balcao, filas: novas }).catch(er => toast(er.message, true));
+  };
+  // Atalhos de teclado
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const m = { ' ': 'bChamar', r: 'bRepetir', t: 'bTerminar', a: 'bAusente', p: 'bPausa' }[e.key.toLowerCase()];
+    if (m && !$(m).disabled) { e.preventDefault(); $(m).click(); }
+  });
+
+  $('bSairB').onclick = async () => { if (!confirm('Terminar a sessão neste tablet?')) return; await api('/api/logout', {}); location.replace('/login?voltar=' + encodeURIComponent(location.pathname + location.search)); };
+  ouvir(`/api/loja/${LOJA}/eventos`, { estado: render }, lig);
+</script>
+</body>
+</html>

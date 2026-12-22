@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<link rel="manifest" id="manif" href="/app.webmanifest?e=entrar">
+<link rel="icon" href="/icones/vez-192.png"><link rel="apple-touch-icon" href="/icones/vez-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>(function(){var q=new URLSearchParams(location.search).get('loja');if(q)document.getElementById('manif').href='/app.webmanifest?e=entrar&loja='+encodeURIComponent(q);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(function(){});})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Tirar senha · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  body { min-height: 100dvh; }
+  .app { max-width: 460px; margin: 0 auto; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); }
+  .topo { display: flex; align-items: center; gap: 12px; }
+  .topo img { height: 48px; border-radius: 14px; }
+  .topo .av { width: 48px; height: 48px; border-radius: 14px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; font-size: 22px; }
+  .topo b { font-size: 18px; display: block; } .topo span { font-size: 14px; color: var(--ink-3); }
+  h1 { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin: 30px 0 6px; line-height: 1.1; }
+  .sub { color: var(--ink-2); margin-bottom: 22px; }
+  .fila { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px; margin-bottom: 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; font: inherit; color: var(--ink); transition: transform .12s; animation: entrar .4s ease both; }
+  .fila:active { transform: scale(.98); }
+  .fila .l { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; font-size: 22px; color: #fff; background: var(--c); flex: none; }
+  .fila .t { flex: 1; min-width: 0; } .fila .t b { display: block; font-size: 17px; } .fila .t span { font-size: 13px; color: var(--ink-3); }
+  .fila .w { text-align: right; font-size: 13px; color: var(--ink-3); } .fila .w b { display: block; font-size: 17px; color: var(--ink); }
+  .ativa { display: none; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--brand-soft); margin-top: 22px; text-decoration: none; font-weight: 600; }
+  .ativa.on { display: flex; } .ativa .ico { margin-left: auto; }
+  .rod { text-align: center; color: var(--ink-3); font-size: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topo"><img id="logo" hidden alt=""><div class="av" id="av"></div><div><b id="nome"></b><span id="espera"></span></div></div>
+  <a class="ativa" id="ativa"></a>
+  <h1>Tire a sua senha<br>sem filas 👋</h1>
+  <p class="sub">Escolha o serviço. Avisamos aqui quando for a sua vez.</p>
+  <div id="filas"></div>
+  <a class="btn" id="bWa" hidden style="width:100%;padding:16px;margin-top:6px;background:#25d366;color:#fff">💬 Tirar senha pelo WhatsApp</a>
+  <p class="rod">Powered by Vez</p>
+</div>
+<script src="/vez.js"></script>
+<script>
+  let a_tirar = false;
+    // Loja sem o módulo de senhas (só gestão de conteúdos)
+  function semSenhas(e) {
+    if (e.loja.modulos?.senhas !== false) return false;
+    document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:var(--font)"><div><div style="font-size:48px">📺</div>
+      <h2 style="margin:12px 0 6px">${esc(e.loja.nome)}</h2><p style="color:var(--ink-3)">Esta loja não usa o sistema de senhas.</p></div></div>`;
+    return true;
+  }
+  let EST = null;
+  function render(e) { EST = e;
+    if (semSenhas(e)) return;
+    aplicarMarca(e.loja);
+    $('nome').textContent = e.loja.nome; document.title = `Tirar senha · ${e.loja.nome}`;
+    if (e.loja.logo) { $('logo').src = e.loja.logo; $('logo').hidden = false; $('av').hidden = true; } else $('av').textContent = e.loja.nome[0];
+    const wa = e.loja.avisos && e.loja.avisos.numeroWhatsapp;
+    $('bWa').hidden = !wa; if (wa) $('bWa').href = `https://wa.me/${wa.replace('+', '')}?text=${encodeURIComponent('SENHA ' + e.loja.id)}`;
+    $('espera').textContent = `${e.totais.emEspera} pessoa${e.totais.emEspera === 1 ? '' : 's'} em espera agora`;
+    if (e.loja.aberta === false) { $('filas').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:40px">🌙</div><b>Estamos fechados</b><p style="color:var(--ink-3);margin-top:6px">${esc((e.loja.horario && e.loja.horario.mensagem) || '')}<br>${esc(e.loja.proximaAbertura || '')}</p></div>`; return; }
+    if (!e.loja.senhaRemota) { $('filas').innerHTML = '<div class="card">Esta loja não tem senha por telemóvel ativa. Tire a senha no kiosk à entrada.</div>'; return; }
+    $('filas').innerHTML = (e.loja.urgente ? `<div class="card" style="background:#fee2e2;color:#991b1b;font-weight:700">📢 ${esc(e.loja.urgente.texto)}</div>` : '') + e.filas.filter(f => f.ativa !== false).map((f, i) => `<button class="fila" data-f="${esc(f.id)}" style="--c:${esc(f.cor)};animation-delay:${i * 60}ms${f.indisponivel ? ';opacity:.45' : ''}" ${f.indisponivel ? 'disabled' : ''}>
+      <div class="l">${esc(f.prefixo)}</div><div class="t"><b>${esc(f.nome)}</b><span>${esc(f.descricao || '')}</span>${f.prioridade && f.simbolos !== false ? `<div style="margin-top:6px;font-size:12px">${htmlSimbolosPri()}</div>` : ''}</div>
+      <div class="w">${f.indisponivel ? `<b style="font-size:13px">${esc(f.indisponivel)}</b>` : f.emEspera ? `<b>~${f.esperaEstimadaMin} min</b>${f.emEspera} à frente` : '<b style="color:var(--ok)">Já!</b>sem espera'}</div></button>`).join('');
+  }
+  $('filas').onclick = async ev => {
+    const b = ev.target.closest('[data-f]'); if (!b || a_tirar) return;
+    a_tirar = true;
+    try {
+      const fM = EST && EST.filas.find(f => f.id === b.dataset.f); let pessoas;
+      if (fM && fM.modoMesa) { pessoas = await escolherPessoas(fM); if (!pessoas) { a_tirar = false; return; } }
+      const s = await api('senha', { fila: b.dataset.f, canal: 'remoto', pessoas }); location.href = `/s?id=${s.id}`; }
+    catch (e) { toast(e.message, true); a_tirar = false; }
+  };
+  // Senha ativa guardada neste telemóvel?
+  try {
+    const id = localStorage.getItem('vez:ultima');
+    if (id) fetch(`/api/senha/${id}`).then(r => r.ok && r.json()).then(s => {
+      if (s && s.loja.id === LOJA && ['espera', 'chamada'].includes(s.estado)) {
+        $('ativa').href = `/s?id=${id}`; $('ativa').innerHTML = `🎫 Já tem a senha <b>${esc(s.codigo)}</b> · ver ${icone('seta')}`; $('ativa').classList.add('on');
+      }
+    });
+  } catch {}
+  ouvir(`/api/loja/${LOJA}/eventos`, { estado: render }, indicadorLigacao());
+</script>
+</body>
+</html>

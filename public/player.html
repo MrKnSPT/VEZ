@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<link rel="manifest" href="/app.webmanifest?e=player"><link rel="icon" href="/icones/vez-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#07090f">
+<script>try{if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js');}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vez Player</title>
+<!--
+  Leitor do Vez para TVs (apps Android, Samsung Tizen, LG webOS ou browser).
+  Escrito de propósito sem funcionalidades modernas (sem ?., ??, grid, inset…) para correr nos browsers antigos das TVs.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07090f; color: #f4f6fb; font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; cursor: none; }
+  #tv { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: none; background: #000; }
+  .ecra { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; box-sizing: border-box; padding: 6vh 6vw;
+    background: radial-gradient(70% 60% at 10% 0%, rgba(255,90,31,.28), transparent 60%), radial-gradient(60% 60% at 100% 100%, rgba(139,92,246,.22), transparent 60%), #07090f; }
+  .ecra.on { display: block; }
+  .logo { font-size: 4vh; font-weight: 900; letter-spacing: -.04em; }
+  .logo i { display: inline-block; width: 6vh; height: 6vh; line-height: 6vh; text-align: center; border-radius: 1.6vh; background: #ff5a1f; font-style: normal; margin-right: 1.2vh; vertical-align: middle; }
+  .meio { position: absolute; left: 6vw; right: 6vw; top: 50%; transform: translateY(-50%); }
+  h1 { font-size: 6vh; font-weight: 800; letter-spacing: -.03em; margin: 0 0 2vh; }
+  p { font-size: 2.8vh; color: #b4bccb; margin: 0 0 1.4vh; line-height: 1.4; }
+  .codigo { display: inline-block; font-size: 14vh; font-weight: 900; letter-spacing: .06em; padding: 2vh 5vh; margin: 3vh 0; border-radius: 3vh; background: #fff; color: #0f1420; }
+  .passos { font-size: 2.6vh; color: #b4bccb; }
+  .passos b { color: #fff; }
+  .info { position: absolute; left: 6vw; bottom: 5vh; font-size: 1.9vh; color: #6f7a8f; }
+  .hora { position: absolute; right: 6vw; top: 6vh; font-size: 4vh; font-weight: 700; }
+  .aviso { font-size: 12vh; margin-bottom: 2vh; }
+  .spin { display: inline-block; width: 4vh; height: 4vh; border-radius: 50%; border: .6vh solid #ff5a1f; border-right-color: transparent; animation: g 0.8s linear infinite; vertical-align: middle; margin-right: 2vh; }
+  @keyframes g { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<iframe id="tv" allow="autoplay; fullscreen" title="Vez"></iframe>
+
+<div class="ecra on" id="eLigar"><div class="logo"><i>V</i>vez</div>
+  <div class="meio"><h1><span class="spin"></span><span id="ligarTxt">A ligar ao servidor…</span></h1><p id="ligarSub"></p></div>
+  <div class="info" id="info1"></div></div>
+
+<div class="ecra" id="ePendente"><div class="logo"><i>V</i>vez</div><div class="hora" id="hora"></div>
+  <div class="meio">
+    <h1 id="pTitulo">Associe esta TV</h1>
+    <p id="pTexto">Para ativar esta TV, introduza este código no painel do fornecedor:</p>
+    <div class="codigo" id="codigo">···-···</div>
+    <div class="passos">Painel do fornecedor → <b>Equipamentos</b> → <b>Ativar equipamento</b> → introduza o código, escolha o cliente e a função <b id="pFuncao">📺 TV</b>.<br>O ecrã começa a funcionar sozinho logo a seguir.</div>
+  </div>
+  <div class="info" id="info2"></div></div>
+
+<div class="ecra" id="eBloqueio"><div class="logo"><i>V</i>vez</div>
+  <div class="meio"><div class="aviso" id="bIcone">🔒</div><h1 id="bTitulo">Licença suspensa</h1><p id="bTexto"></p><p id="bContacto"></p></div>
+  <div class="info" id="info3"></div></div>
+
+<script>
+(function () {
+  var P = {};
+  location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); P[decodeURIComponent(kv.slice(0, i < 0 ? kv.length : i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)); });
+  function $(id) { return document.getElementById(id); }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function aleatorio(n) { var a = 'abcdefghijklmnopqrstuvwxyz0123456789', s = ''; for (var i = 0; i < n; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+
+  // Identidade do equipamento: a app nativa envia um ID fixo do aparelho; no browser cria-se um e guarda-se
+  var ID = (P.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+  if (ID.length < 16) { ID = ler('vez:equip') || ('web-' + aleatorio(24)); }
+  guardar('vez:equip', ID);
+  var INST = aleatorio(10);
+  var TIPO = P.tipo === 'kiosk' ? 'kiosk' : 'tv';
+  if (TIPO === 'kiosk') { $('pTitulo').textContent = 'Associe este kiosk'; $('pTexto').textContent = 'Para ativar este kiosk, introduza este código no painel do fornecedor:'; $('pFuncao').textContent = '🎫 Kiosk'; document.title = 'Vez Kiosk'; }
+  var INFO = { id: ID, tipo: TIPO, plataforma: P.plataforma || 'browser', modelo: P.modelo || '', versao: P.versao || '', hw: P.hw || '',
+    resolucao: screen.width + 'x' + screen.height };
+  var infoTxt = (INFO.plataforma + (INFO.modelo ? ' · ' + INFO.modelo : '') + (INFO.versao ? ' · app ' + INFO.versao : '') + ' · ID ' + ID.slice(-8)).replace(/^browser/, 'Browser');
+  ['info1', 'info2', 'info3'].forEach(function (i) { $(i).textContent = infoTxt; });
+
+  function mostrar(qual) {
+    ['eLigar', 'ePendente', 'eBloqueio'].forEach(function (i) { $(i).className = 'ecra' + (i === qual ? ' on' : ''); });
+    $('tv').style.display = qual ? 'none' : 'block';
+  }
+  var srcAtual = '';
+  function abrirTv(st) {
+    var src = st.funcao === 'kiosk'
+      ? '/kiosk?loja=' + encodeURIComponent(st.loja) + '&equip=' + encodeURIComponent(ID)
+      : '/tv?loja=' + encodeURIComponent(st.loja) + '&tv=' + encodeURIComponent(st.tv) + '&som=auto&equip=' + encodeURIComponent(ID);
+    document.body.style.cursor = st.funcao === 'kiosk' ? 'default' : 'none';
+    if (srcAtual !== src) { srcAtual = src; $('tv').src = src; }
+    mostrar(null);
+  }
+  function pararTv() { if (srcAtual) { srcAtual = ''; $('tv').src = 'about:blank'; } }
+
+  var ultimo = null;
+  function aplicar(st) {
+    ultimo = st;
+    if (st.estado === 'ativo') { guardar('vez:ultimo', JSON.stringify(st)); abrirTv(st); return; }
+    guardar('vez:ultimo', '');
+    if (st.estado === 'pendente') { pararTv(); $('codigo').textContent = st.codigo || '···-···'; mostrar('ePendente'); return; }
+    if (st.estado === 'removido') { pararTv(); registar(); return; }
+    pararTv();
+    var dup = st.estado === 'duplicado';
+    $('bIcone').textContent = dup ? '⚠️' : '🔒';
+    $('bTitulo').textContent = dup ? 'Licença em uso noutro equipamento' : 'Licença suspensa';
+    $('bTexto').textContent = dup ? 'Esta licença está ligada noutra TV ao mesmo tempo. Cada TV precisa da sua própria licença.'
+      : st.motivo === 'cliente' ? 'O serviço desta conta está suspenso.' : 'Este equipamento foi suspenso pelo fornecedor.';
+    $('bContacto').textContent = st.contacto ? 'Contacte: ' + st.contacto : 'Contacte o seu fornecedor.';
+    mostrar('eBloqueio');
+  }
+
+  // Sem rede no arranque: se a TV já estava ativa, continua a mostrar a TV (que se religa sozinha)
+  try { var u = JSON.parse(ler('vez:ultimo') || 'null'); if (u && u.estado === 'ativo') aplicar(u); } catch (e) {}
+
+  var es = null, tentativa = 0;
+  function registar() {
+    var x = new XMLHttpRequest();
+    x.open('POST', '/api/equip/registo'); x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 15000;
+    x.onload = function () {
+      if (x.status === 200) { tentativa = 0; try { aplicar(JSON.parse(x.responseText)); } catch (e) {} ouvir(); }
+      else falhou('O servidor respondeu com erro (' + x.status + ').');
+    };
+    x.onerror = x.ontimeout = function () { falhou('Sem ligação ao servidor.'); };
+    x.send(JSON.stringify(INFO));
+  }
+  function falhou(msg) {
+    tentativa++;
+    var seg = Math.min(60, 5 * tentativa);
+    if (!ultimo || ultimo.estado !== 'ativo') { $('ligarTxt').textContent = msg; $('ligarSub').textContent = 'A tentar novamente dentro de ' + seg + ' s…'; mostrar('eLigar'); }
+    setTimeout(registar, seg * 1000);
+  }
+  function ouvir() {
+    if (es) es.close();
+    es = new EventSource('/api/equip/' + encodeURIComponent(ID) + '/eventos?inst=' + INST);
+    es.addEventListener('equip', function (e) { try { aplicar(JSON.parse(e.data)); } catch (er) {} });
+    es.addEventListener('cmd', function (e) { try { comando(JSON.parse(e.data)); } catch (er) {} });
+    es.onerror = function () { reconexoes++; if (es.readyState === 2) { es = null; setTimeout(registar, 5000); } };
+  }
+  registar();
+
+  // ---- Controlo remoto pelo fornecedor: recarregar, identificar o ecrã, captura do que está a mostrar
+  var T0 = Date.now(), ultimoErro = '', reconexoes = 0;
+  window.onerror = function (m) { ultimoErro = String(m).slice(0, 200); };
+  function enviarJson(url, o) { try { var x = new XMLHttpRequest(); x.open('POST', url); x.setRequestHeader('Content-Type', 'application/json'); x.send(JSON.stringify(o)); } catch (e) {} }
+  function docTv() { try { return $('tv').contentWindow.document; } catch (e) { return null; } }
+  function comando(c) {
+    if (c.acao === 'recarregar') { location.reload(); return; }
+    if (c.acao === 'identificar') {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:rgba(255,90,31,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;text-align:center';
+      d.innerHTML = '<div style="font-size:9vh;font-weight:900"></div><div style="font-size:4vh;margin-top:2vh"></div><div style="font-size:2.4vh;margin-top:3vh;opacity:.85"></div>';
+      d.children[0].textContent = c.nome || 'Este ecrã'; d.children[1].textContent = c.loja || ''; d.children[2].textContent = 'ID …' + ID.slice(-8);
+      document.body.appendChild(d); setTimeout(function () { d.parentNode && d.parentNode.removeChild(d); }, 15000); return;
+    }
+    if (c.acao === 'captura') {
+      var doc = docTv(), html;
+      if (doc && doc.documentElement) html = doc.documentElement.outerHTML.replace(/<head([^>]*)>/i, '<head$1><base href="' + location.origin + '/">');
+      else html = document.documentElement.outerHTML;
+      enviarJson('/api/equip/' + encodeURIComponent(ID) + '/captura', { html: html, largura: window.innerWidth, altura: window.innerHeight });
+    }
+  }
+  function relatorio() {
+    var info = {}; try { var w = $('tv').contentWindow; if (w && w.vezEstado) info = w.vezEstado() || {}; } catch (e) {}
+    enviarJson('/api/equip/' + encodeURIComponent(ID) + '/estado', { pagina: srcAtual.split('&equip=')[0], arranque: T0, resolucao: window.innerWidth + 'x' + window.innerHeight,
+      ua: navigator.userAgent, erro: ultimoErro, conteudo: info.conteudo || '', ultimaChamada: info.ultimaChamada || '', reconexoes: reconexoes });
+  }
+  setTimeout(relatorio, 8000); setInterval(relatorio, 60000);
+
+  function relogio() { var d = new Date(); $('hora').textContent = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  relogio(); setInterval(relogio, 10000);
+  // Segurança: recarrega o leitor uma vez por dia às 4h (limpa memória em TVs que ficam semanas ligadas)
+  setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() === 0) location.reload(); }, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do fornecedor · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  :root { --brand: #ff5a1f; }
+  header { background: #0b0f18; color: #fff; padding: 14px clamp(16px, 3vw, 36px); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
+  .logo-vez { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 900; letter-spacing: -.03em; }
+  .logo-vez i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #ff5a1f, #ff2d75); display: grid; place-items: center; font-style: normal; font-size: 16px; }
+  header .tit { color: #a7b0c0; font-weight: 600; font-size: 15px; padding-left: 14px; border-left: 1px solid #232a3a; }
+  header .sp { flex: 1; }
+  header a, header button.lk { color: #c9d1de; font-size: 14px; text-decoration: none; background: none; border: 0; cursor: pointer; font: inherit; }
+  header a:hover, header button.lk:hover { color: #fff; }
+  main { max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 36px) 80px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi .l { font-size: 13px; color: var(--ink-3); font-weight: 500; } .kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; } .kpi .s { font-size: 12px; color: var(--ink-3); }
+  .kpi.destaque { background: linear-gradient(135deg, #ff5a1f, #ff2d75); color: #fff; border: 0; } .kpi.destaque .l, .kpi.destaque .s { color: rgba(255,255,255,.85); }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; } h3 .sp { flex: 1; }
+  .ativar { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+  @media (max-width: 980px) { .ativar { grid-template-columns: 1fr 1fr; } }
+  #aCodigo { font-size: 22px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+  .pendentes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pend { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1.5px dashed var(--line); cursor: pointer; font-size: 13px; }
+  .pend b { font-size: 16px; letter-spacing: .08em; } .pend:hover { border-color: var(--brand); }
+  .tabs { display: flex; gap: 6px; margin: 26px 0 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tabs button { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 14px; border: 0; background: none; color: var(--ink-3); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+  .tabs button.on { color: var(--ink); border-color: var(--brand); }
+  .tabs .n { font-size: 12px; background: var(--surface-2); padding: 1px 7px; border-radius: 99px; margin-left: 4px; }
+  .tab { display: none; } .tab.on { display: block; animation: entrar .3s ease both; }
+  .filtros { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; } .filtros input, .filtros select { width: auto; min-width: 200px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .tbl { overflow-x: auto; }
+  .est { font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .est.ativo { background: rgba(22,163,74,.12); color: #15803d; } .est.pendente { background: rgba(59,130,246,.12); color: #1d4ed8; }
+  .est.suspenso { background: rgba(225,29,72,.1); color: #be123c; }
+  .on-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #c4cad4; margin-right: 6px; } .on-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+  .muted2 { color: var(--ink-3); font-size: 12.5px; }
+  .acoes { display: flex; gap: 6px; flex-wrap: wrap; } .acoes .btn { padding: 6px 10px; font-size: 13px; }
+  .alerta { color: #b45309; font-weight: 700; font-size: 12px; }
+  .plat { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+  .chip.on { border-color: var(--brand); color: var(--ink); background: var(--brand-soft); }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+  .badge.teste { background: rgba(139,92,246,.14); color: #6d28d9; } .badge.renov { background: rgba(245,158,11,.16); color: #b45309; } .badge.off { background: rgba(225,29,72,.1); color: #be123c; }
+  .al { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .al:last-child { border: 0; } .al small { color: var(--ink-3); font-size: 12px; display: block; }
+  .al.novo { font-weight: 600; } .kpi.alerta { border-color: #fecaca; background: #fff7f7; }
+  .cap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; } .cap.v { aspect-ratio: 9 / 16; max-width: 300px; margin: 0 auto; }
+  .cap iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .rel { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 13.5px; margin: 12px 0; } .rel span { color: var(--ink-3); }
+  #modal { position: fixed; inset: 0; background: rgba(15,20,32,.5); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  #modal.on { display: flex; } #modal .card { width: min(480px, 100%); max-height: 92vh; overflow: auto; box-shadow: var(--shadow-lg); } #modal .card.larga { width: min(760px, 100%); }
+  #modal .bts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .campo { margin-bottom: 12px; }
+  input.preco { width: 90px; }
+  .msgGrid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; } @media (max-width: 980px) { .msgGrid { grid-template-columns: 1fr; } }
+  .chat { height: 340px; overflow: auto; background: #e9e2d8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .chat .bal { max-width: 80%; padding: 8px 12px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; box-shadow: 0 1px 1px rgba(0,0,0,.1); }
+  .chat .eu { align-self: flex-end; background: #d9fdd3; } .chat .ela { align-self: flex-start; background: #fff; } .chat .sis { align-self: center; background: #fff8d6; font-size: 12.5px; text-align: center; }
+</style>
+<link rel="stylesheet" href="/painel.css">
+<script src="/painel.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo-vez"><i>V</i>vez</div><span class="tit">Painel do fornecedor</span><span class="sp"></span>
+  <button class="atalho-k" type="button" onclick="vezPaleta.abrir()" style="width:auto;margin:0">🔍 Procurar…<kbd>Ctrl K</kbd></button><span id="temaSlot"></span>
+  <a href="/admin">Backoffice das lojas →</a><span id="eu" style="color:#6f7a8f;font-size:14px"></span><button class="lk" id="bSair">Sair</button>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h3>📺 Ativar equipamento <span class="sp"></span><span class="muted2">TVs: abrir <b>/player</b> · Kiosks: abrir <b>/kiosk</b> — o aparelho mostra um código</span></h3>
+    <div class="ativar">
+      <div><label class="lbl">Código no ecrã (TV ou kiosk)</label><input id="aCodigo" placeholder="ABC-123" maxlength="7" autocomplete="off"></div>
+      <div><label class="lbl">Cliente</label><select id="aLoja"></select></div>
+      <div><label class="lbl">Função do ecrã</label><select id="aTv"></select></div>
+      <div><label class="lbl">Nome do equipamento</label><input id="aNome" placeholder="ex.: TV Sala de espera"></div>
+      <button class="btn" id="bAtivar">Ativar licença</button>
+    </div>
+    <div class="pendentes" id="pendentes"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="equip" class="on">Equipamentos <span class="n" id="nEquip">0</span></button>
+    <button data-t="clientes">Clientes <span class="n" id="nCli">0</span></button>
+    <button data-t="users">Utilizadores <span class="n" id="nUsers">0</span></button>
+    <button data-t="alertas">Alertas <span class="n" id="nAl">0</span></button>
+    <button data-t="copias">Cópias de segurança</button>
+    <button data-t="msg">Mensagens SMS/WhatsApp</button>
+    <button data-t="defs">Definições e faturação</button>
+  </div>
+
+  <section class="tab on" id="t-equip">
+    <div class="filtros"><input id="fTexto" placeholder="Procurar nome, código, modelo…"><select id="fLoja"><option value="">Todos os clientes</option></select>
+      <select id="fEstado"><option value="">Todos os estados</option><option value="ativo">Ativos</option><option value="pendente">A aguardar ativação</option><option value="suspenso">Suspensos</option><option value="online">Ligados agora</option><option value="desligado">Ativos e desligados</option></select></div>
+    <div class="card tbl"><table><thead><tr><th>Estado</th><th>Equipamento</th><th>Cliente · TV</th><th>Plataforma</th><th>Ligação</th><th>Ativado</th><th></th></tr></thead><tbody id="tEquip"></tbody></table></div>
+  </section>
+
+  <section class="tab" id="t-clientes">
+    <div class="card tbl" style="margin-bottom:18px"><table><thead><tr><th>Cliente</th><th>Equipamentos</th><th>Preços / mês</th><th>SMS/WhatsApp</th><th>Total mensal</th><th>Estado</th><th></th></tr></thead><tbody id="tCli"></tbody></table></div>
+    <div class="card"><h3>Novo cliente</h3>
+      <div class="form">
+        <div><label class="lbl">Identificador (sem espaços)</label><input id="nId" placeholder="ex.: clinica-sorriso"></div>
+        <div><label class="lbl">Nome</label><input id="nNome" placeholder="ex.: Clínica Sorriso"></div>
+        <div><label class="lbl">Tipo de cliente</label><select id="nTipo"><option value="senhas">🎫 Senhas + TVs</option><option value="conteudos">📺 Só TVs com conteúdos</option></select></div>
+        <div><label class="lbl">Setor</label><select id="nSetor"><option value="restauracao">Restauração</option><option value="farmacia">Farmácia</option><option value="automovel">Stand automóvel</option><option value="servicos">Serviços</option><option value="saude">Clínica / Saúde</option><option value="outro">Outro</option></select></div>
+        <div><label class="lbl">Cor da marca</label><input type="color" id="nCor" value="#4c8dff"></div>
+        <div><label class="lbl">Teste grátis (dias, 0 = sem teste)</label><input type="number" id="nTeste" min="0" max="365" value="0"></div>
+        <div><label class="lbl">Copiar configuração de</label><select id="nCopiar"><option value="">Nenhuma (começar do zero)</option></select></div>
+        <button class="btn" id="bNovoCli">Criar cliente</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-users">
+    <div class="card tbl" style="margin-bottom:18px"><table><thead><tr><th>Nome</th><th>Utilizador</th><th>Perfil</th><th>Lojas</th><th>Último acesso</th><th></th></tr></thead><tbody id="tUsers"></tbody></table></div>
+    <div class="card"><h3>Novo utilizador</h3>
+      <div class="form">
+        <div><label class="lbl">Nome</label><input id="uNome" placeholder="ex.: Gerente Brasido"></div>
+        <div><label class="lbl">Utilizador (login)</label><input id="uUser" placeholder="ex.: brasido" autocomplete="off"></div>
+        <div><label class="lbl">Palavra-passe</label><div style="display:flex;gap:6px"><input id="uPass" autocomplete="new-password"><button class="btn ghost sm" id="bGerar" type="button">Gerar</button></div></div>
+        <div><label class="lbl">Perfil</label><select id="uPapel"><option value="cliente">Gerente (backoffice das suas lojas)</option><option value="funcionario">Funcionário (só o balcão)</option><option value="fornecedor">Fornecedor (acesso total)</option></select></div>
+      </div>
+      <div style="margin-top:12px"><label class="lbl">Lojas a que tem acesso</label><div class="chips" id="uLojas"></div></div>
+      <button class="btn" id="bNovoUser" style="margin-top:14px">Criar utilizador</button>
+    </div>
+  </section>
+
+  <section class="tab" id="t-alertas">
+    <div class="msgGrid">
+      <div class="card"><h3>🔔 Alertas <span class="sp"></span><button class="btn ghost sm" id="bAlLidos">Marcar como lidos</button></h3><div id="lAl"></div></div>
+      <div class="card"><h3>📝 Registo de alterações <span class="sp"></span><span class="muted2">todas as lojas</span></h3><div class="tbl" style="max-height:600px;overflow:auto"><table><tbody id="tAud"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-copias">
+    <div class="card" style="margin-bottom:18px" id="cpLojasCard"><h3>🖥️ Servidores das lojas <span class="sp"></span><span class="muted2">cada PC envia uma cópia todas as noites · guardam-se 14 dias</span></h3>
+      <div class="tbl"><table><thead><tr><th>Cliente · PC</th><th>Última cópia</th><th>Tamanho</th><th>Imagens</th><th>Cópias guardadas</th><th></th></tr></thead><tbody id="tCp"></tbody></table></div>
+      <p class="muted2" style="margin-top:12px">💡 <b>Se o PC de uma loja avariar:</b> instale o Vez.exe num PC novo, carregue em <b>Substituir PC</b> e escreva o código que o PC novo mostra. A loja volta com tudo (filas, configurações, TVs, imagens, utilizadores e histórico) em poucos minutos.</p></div>
+    <div class="card"><h3>💾 Este servidor <span class="sp"></span><button class="btn sm" id="bCpAgora">Fazer cópia agora</button></h3>
+      <div id="cpCentral"></div>
+      <div class="tbl" style="max-height:340px;overflow:auto"><table><thead><tr><th>Cópia</th><th>Data</th><th>Tamanho</th><th></th></tr></thead><tbody id="tCpLocal"></tbody></table></div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="btn ghost sm" for="cpFich">Restaurar a partir de um ficheiro…</label><input type="file" id="cpFich" accept=".gz" hidden>
+        <span class="muted2">Faz-se sempre uma cópia do estado atual antes de restaurar. As cópias diárias ficam 30 dias na pasta <code>copias</code> dos dados.</span></div></div>
+  </section>
+
+  <section class="tab" id="t-msg">
+    <div class="msgGrid">
+      <div class="card"><h3>Fornecedor de mensagens</h3>
+        <div class="chips" id="mForn" style="margin-bottom:14px"></div>
+        <div id="mTwilio" class="form">
+          <div><label class="lbl">Account SID</label><input id="tSid"></div><div><label class="lbl">Auth Token</label><input id="tTok" type="password" autocomplete="off"></div>
+          <div><label class="lbl">Número SMS (remetente)</label><input id="tSms" placeholder="+351…"></div><div><label class="lbl">Número WhatsApp</label><input id="tWa" placeholder="+351…"></div>
+        </div>
+        <div id="mMeta" class="form">
+          <div><label class="lbl">Phone number ID</label><input id="mPid"></div><div><label class="lbl">Token de acesso</label><input id="mTok" type="password" autocomplete="off"></div>
+          <div><label class="lbl">Verify token (webhook)</label><input id="mVer"></div>
+        </div>
+        <div class="form" style="margin-top:12px"><div><label class="lbl">Preço por mensagem para faturar (€)</label><input id="mPreco" type="number" step="0.01" min="0"></div><button class="btn" id="bMsgGuardar">Guardar</button></div>
+        <div id="mWebhooks" class="muted2" style="margin-top:14px;line-height:1.7"></div>
+        <p class="muted2" style="margin-top:10px">ℹ️ Mensagens WhatsApp enviadas pela empresa sem o cliente ter escrito primeiro precisam de modelos aprovados pela Meta (na Twilio e na Meta). O SMS funciona sem aprovação. A conversa "SENHA" iniciada pelo cliente no WhatsApp funciona sempre.</p>
+      </div>
+      <div class="card"><h3>💬 Simulador de WhatsApp <span class="sp"></span><span class="muted2">para demonstrar a clientes</span></h3>
+        <div class="form" style="margin-bottom:10px"><div><label class="lbl">Telemóvel do "cliente"</label><input id="sTel" value="912345678"></div></div>
+        <div class="chat" id="sChat"><div class="bal sis">Escreva <b>SENHA demo</b> para tirar uma senha na Churrasqueira (ou SENHA + identificador de outra loja).</div></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><input id="sMsg" placeholder="Escreva uma mensagem…"><button class="btn" id="sEnviar">Enviar</button></div>
+      </div>
+    </div>
+    <div class="card tbl" style="margin-top:18px"><h3>Últimas mensagens</h3><table><thead><tr><th>Quando</th><th>Cliente</th><th>Para</th><th>Canal</th><th>Mensagem</th><th>Estado</th></tr></thead><tbody id="tMsg"></tbody></table></div>
+  </section>
+
+  <section class="tab" id="t-defs">
+    <div class="card" style="margin-bottom:18px"><h3>Preços e licenças</h3>
+      <div class="form">
+        <div><label class="lbl">📺 TV (€/mês)</label><input type="number" min="0" step="0.5" id="dPTv"></div>
+        <div><label class="lbl">🎫 Kiosk (€/mês)</label><input type="number" min="0" step="0.5" id="dPKiosk"></div>
+        <div><label class="lbl">🖥️ Servidor da loja (€/mês)</label><input type="number" min="0" step="0.5" id="dPServ"></div>
+        <div><label class="lbl">Descontos de volume</label><input id="dDesc" placeholder="ex.: 5:5, 10:10 (5+ equip. = 5%, 10+ = 10%)"></div>
+      </div>
+      <div class="form" style="margin-top:12px">
+        <div><label class="lbl">Contacto mostrado nos ecrãs suspensos</label><input id="dContacto" placeholder="ex.: 912 345 678 · suporte@empresa.pt"></div>
+        <div><label class="lbl">Fuso horário (horários das lojas)</label><select id="dFuso"><option value="Europe/Lisbon">Portugal continental</option><option value="Atlantic/Madeira">Madeira</option><option value="Atlantic/Azores">Açores</option></select></div>
+        <button class="btn" id="bDefs">Guardar</button>
+      </div>
+      <p class="muted2" style="margin-top:12px">Cada cliente pode ter preços próprios no contrato (separador Clientes → Contrato). Clientes suspensos ou em teste grátis não contam para a faturação.</p>
+    </div>
+    <div class="card" style="margin-bottom:18px"><h3>🗣️ Voz das chamadas (online, natural) <span class="sp"></span><span class="muted2" id="vUso"></span></h3>
+      <p class="muted2" style="margin:-4px 0 12px">As TVs dizem as senhas com uma voz humana neuronal (ex.: "Raquel" ou "Duarte", português de Portugal). Cada frase é gerada uma vez e fica guardada; as lojas com Vez.exe usam a sua chave através deste servidor. Recomendado: <b>Microsoft Azure</b> (o plano gratuito F0 dá 500 000 caracteres/mês, chega para milhares de chamadas por dia).</p>
+      <div class="form">
+        <div><label class="lbl">Serviço</label><select id="vForn"><option value="">Desligado (voz do aparelho)</option><option value="azure">Microsoft Azure (recomendado)</option><option value="google">Google Cloud</option><option value="elevenlabs">ElevenLabs (premium)</option></select></div>
+        <div><label class="lbl">Chave (API key)</label><input id="vChave" type="password" autocomplete="off"></div>
+        <div id="vRegBox"><label class="lbl">Região (Azure)</label><input id="vReg" placeholder="westeurope"></div>
+        <div><label class="lbl">Voz feminina</label><input id="vF"></div>
+        <div><label class="lbl">Voz masculina</label><input id="vM"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="bVoz">Guardar</button><button class="btn ghost" id="bVozF">▶ Ouvir voz feminina</button><button class="btn ghost" id="bVozM">▶ Ouvir voz masculina</button></div>
+      <p class="muted2" style="margin-top:10px">Azure: portal.azure.com → criar recurso "Speech" (região West Europe) → copiar a Key 1. Google: ativar "Cloud Text-to-Speech API" e criar uma API key. ElevenLabs: chave e ID da voz (biblioteca de vozes).</p>
+    </div>
+    <div class="msgGrid" style="margin-bottom:18px">
+      <div class="card"><h3>🔔 Os meus alertas</h3>
+        <div class="form">
+          <div><label class="lbl">Ecrã desligado há mais de (min)</label><input type="number" id="dOff" min="2" max="240"></div>
+          <div><label class="lbl">Avisar por</label><select id="dCanal"><option value="nenhum">Só neste painel</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></div>
+          <div><label class="lbl">O meu telemóvel</label><input id="dTel" placeholder="912 345 678"></div>
+          <div><label class="lbl">O meu email</label><input id="dEmail" placeholder="suporte@empresa.pt"></div>
+        </div>
+        <label class="linha-sw" style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px"><label class="switch"><input type="checkbox" id="dEcras"><span></span></label> Alertar quando uma TV ou kiosk de um cliente se desliga (durante o horário da loja)</label>
+        <p class="muted2" style="margin-top:8px">Também recebe aqui avisos de testes grátis a terminar e contratos a renovar.</p>
+      </div>
+      <div class="card"><h3>📧 Email (relatórios e alertas)</h3>
+        <div class="form">
+          <div><label class="lbl">Servidor SMTP</label><input id="sHost" placeholder="ex.: smtp.gmail.com"></div>
+          <div><label class="lbl">Porta</label><input type="number" id="sPorta" placeholder="587"></div>
+          <div><label class="lbl">Segurança</label><select id="sSeg"><option value="starttls">STARTTLS (587)</option><option value="ssl">SSL (465)</option><option value="nenhuma">Nenhuma (servidor interno)</option></select></div>
+          <div><label class="lbl">Utilizador</label><input id="sUser" autocomplete="off"></div>
+          <div><label class="lbl">Palavra-passe</label><input id="sPass" type="password" autocomplete="new-password"></div>
+          <div><label class="lbl">Remetente</label><input id="sDe" placeholder="relatorios@empresa.pt"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="bSmtp">Guardar</button><input id="sTeste" placeholder="enviar teste para…" style="max-width:240px"><button class="btn ghost" id="bSmtpTeste">Enviar teste</button></div>
+        <p class="muted2" style="margin-top:8px">No Gmail use uma "palavra-passe de aplicação". Serve para os resumos semanais das lojas e para os alertas por email.</p>
+      </div>
+    </div>
+    <div class="card"><h3>Faturação</h3>
+      <p class="muted2" style="margin-bottom:14px">Exporta a lista de licenças ativas por cliente com o valor mensal, pronta a abrir no Excel ou a importar no programa de faturação.</p>
+      <a class="btn" href="/api/fornecedor/faturacao.csv">⬇ Exportar faturação (CSV)</a>
+    </div>
+  </section>
+</main>
+
+<div id="modal"><div class="card" id="modalCard"></div></div>
+
+<script src="/vez.js"></script>
+<script>
+  let R = null, tab = 'equip', novoUserLojas = [];
+  const PLAT = { android: '🤖 Android', tizen: '🔷 Samsung', webos: '🟥 LG webOS', windows: '🪟 Windows', servidor: '🖥️ Servidor da loja', browser: '🌐 Browser' };
+  const quando = v => { if (!v) return '—'; const m = Math.round((Date.now() - v) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`; };
+  const data = v => v ? new Date(v).toLocaleDateString('pt-PT') : '—';
+  const eur = n => (n || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+  const loja = id => R.lojas.find(l => l.id === id);
+  const editando = () => document.activeElement && document.activeElement.closest('table') && ['INPUT', 'SELECT'].includes(document.activeElement.tagName);
+
+  async function carregar(forcar) {
+    try { R = await api('/api/fornecedor/resumo'); } catch (e) { if (/fornecedor/.test(e.message)) location.replace('/admin'); return; }
+    render(forcar);
+  }
+  function render(forcar) {
+    const eq = R.equipamentos;
+    const ativos = eq.filter(e => e.efetivo === 'ativo'), pend = eq.filter(e => e.estado === 'pendente');
+    const mensal = R.lojas.reduce((s, l) => s + l.mensal, 0);
+    const desligados = ativos.filter(e => !e.online && e.funcao !== 'servidor' || (e.funcao === 'servidor' && !e.online));
+    const testes = R.lojas.filter(l => l.emTeste);
+    $('kpis').innerHTML = [
+      ['Receita mensal', eur(mensal), `${R.lojas.filter(l => l.licencas && !l.suspensa && !l.emTeste).length} clientes a pagar`, 'destaque'],
+      ['Licenças ativas', ativos.length, `${eq.filter(e => e.online && e.efetivo === 'ativo').length} ligadas agora`],
+      ['Ecrãs desligados', desligados.length, desligados.length ? 'ver em Equipamentos' : 'tudo ligado ✓', desligados.length ? 'alerta' : ''],
+      ['Em teste grátis', testes.length, testes.length ? `${testes.filter(l => (l.teste.ate - Date.now()) < 3 * 864e5).length} terminam em 3 dias` : 'nenhum'],
+      ['A aguardar ativação', pend.filter(e => e.online).length, `${pend.length} registadas`],
+      ['Suspensas', eq.filter(e => e.efetivo === 'suspenso').length, eq.some(e => e.alertaCopia) ? '⚠ há alertas de cópia' : 'sem alertas'],
+    ].map(([l, v, s, c]) => `<div class="card kpi ${c || ''}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    $('nEquip').textContent = eq.length; $('nCli').textContent = R.lojas.length; $('nUsers').textContent = R.utilizadores.length; $('nAl').textContent = R.alertasNovos;
+    $('nAl').style.background = R.alertasNovos ? '#ef4444' : ''; $('nAl').style.color = R.alertasNovos ? '#fff' : '';
+    $('pendentes').innerHTML = pend.filter(e => e.online).map(e => `<span class="pend" data-cod="${esc(e.codigo)}"><span class="on-dot on"></span><b>${esc(e.codigo)}</b>${e.tipo === 'kiosk' ? '🎫 Kiosk · ' : e.tipo === 'tv' ? '📺 TV · ' : ''}${esc(PLAT[e.plataforma] || e.plataforma)} ${esc(e.modelo || '')}</span>`).join('')
+      || '<span class="muted2">Nenhuma TV à espera de ativação neste momento.</span>';
+    // selects de clientes (sem perder a escolha atual)
+    const opts = R.lojas.map(l => `<option value="${esc(l.id)}">${esc(l.nome)}${l.suspensa ? ' (suspenso)' : ''}</option>`).join('');
+    if (forcar || !$('aLoja').options.length) { const v = $('aLoja').value; $('aLoja').innerHTML = opts; if (v) $('aLoja').value = v; tvsAtivar(); }
+    if (forcar || $('nCopiar').options.length <= 1) { const v = $('nCopiar').value; $('nCopiar').innerHTML = '<option value="">Nenhuma (começar do zero)</option>' + R.lojas.map(l => `<option value="${esc(l.id)}">${esc(l.nome)}</option>`).join(''); $('nCopiar').value = v; }
+    if (forcar || $('fLoja').options.length <= 1) { const v = $('fLoja').value; $('fLoja').innerHTML = '<option value="">Todos os clientes</option>' + opts; $('fLoja').value = v; }
+    if (!editando()) { renderEquip(); renderCli(); renderUsers(); }
+    if (forcar) {
+      const c = R.config; $('dPTv').value = c.precos.tv; $('dPKiosk').value = c.precos.kiosk; $('dPServ').value = c.precos.servidor;
+      $('dDesc').value = (c.descontos || []).map(d => `${d.min}:${d.pct}`).join(', '); $('dContacto').value = c.contacto || ''; $('dFuso').value = c.fuso || 'Europe/Lisbon';
+      const a = c.alertas; $('dOff').value = a.offlineMin; $('dCanal').value = a.canal; $('dTel').value = a.telefone; $('dEmail').value = a.email; $('dEcras').checked = a.ecras !== false;
+      const vz = c.voz || {}; $('vForn').value = vz.fornecedor || ''; $('vChave').value = vz.chave || ''; $('vReg').value = vz.regiao || 'westeurope';
+      const pd = (vz.padrao || {})[vz.fornecedor] || {}; $('vF').value = vz.vozes?.feminina || ''; $('vM').value = vz.vozes?.masculina || ''; $('vF').placeholder = pd.feminina || ''; $('vM').placeholder = pd.masculina || '';
+      $('vRegBox').hidden = vz.fornecedor !== 'azure'; $('vUso').textContent = vz.usoMes ? `${vz.usoMes.toLocaleString('pt-PT')} caracteres este mês` : '';
+      const m = c.smtp || {}; $('sHost').value = m.host || ''; $('sPorta').value = m.porta || ''; $('sSeg').value = m.seguranca || 'starttls'; $('sUser').value = m.utilizador || ''; $('sPass').value = m.password || ''; $('sDe').value = m.remetente || '';
+      renderUserLojas();
+    }
+  }
+  const opcoesEcra = (l, sel) => `<option value="__servidor" ${sel === '__servidor' ? 'selected' : ''}>🖥️ Servidor da loja (app Windows)</option>`
+    + (l.modulos.senhas !== false ? `<option value="__kiosk" ${sel === '__kiosk' ? 'selected' : ''}>🎫 Kiosk (tirar senhas)</option>` : '')
+    + `<optgroup label="TV">${l.tvs.map(t => `<option value="${esc(t.id)}" ${sel === t.id ? 'selected' : ''}>📺 ${esc(t.nome)}</option>`).join('')}</optgroup>`;
+  function tvsAtivar() {
+    const l = loja($('aLoja').value); $('aTv').innerHTML = l ? opcoesEcra(l, l.tvs[0].id) : '';
+    const pe = R.equipamentos.find(x => x.codigo === $('aCodigo').value);
+    // Kiosks e TVs instalam-se separados: só aparece a função que corresponde ao aparelho
+    [...$('aTv').querySelectorAll('option')].forEach(o => { o.disabled = !!pe && ((pe.plataforma === 'servidor') !== (o.value === '__servidor')
+      || (pe.plataforma !== 'servidor' && pe.tipo === 'kiosk' && o.value !== '__kiosk') || (pe.tipo === 'tv' && o.value === '__kiosk')); });
+    if (pe && pe.plataforma === 'servidor') $('aTv').value = '__servidor'; else if (pe && pe.tipo === 'kiosk') $('aTv').value = '__kiosk';
+  }
+  $('aLoja').onchange = tvsAtivar;
+
+  function renderEquip() {
+    const txt = $('fTexto').value.toLowerCase(), fl = $('fLoja').value, fe = $('fEstado').value;
+    const lista = R.equipamentos.filter(e => (!fl || e.loja === fl) && (!fe || (fe === 'online' ? e.online : fe === 'desligado' ? e.efetivo === 'ativo' && !e.online : e.efetivo === fe))
+      && (!txt || [e.nome, e.codigo, e.modelo, e.lojaNome, e.plataforma, e.id].join(' ').toLowerCase().includes(txt)));
+    $('tEquip').innerHTML = lista.map(e => {
+      const rotulo = { ativo: 'Ativo', pendente: 'A aguardar', suspenso: e.estado === 'ativo' ? 'Cliente suspenso' : 'Suspenso' }[e.efetivo];
+      return `<tr>
+        <td><span class="est ${e.efetivo}">${rotulo}</span>${e.alertaCopia ? `<div class="alerta" title="O mesmo equipamento esteve ligado em dois sítios ao mesmo tempo">⚠ possível cópia</div>` : ''}</td>
+        <td><b>${esc(e.nome || '—')}</b><div class="muted2">${e.estado === 'pendente' ? 'Código ' + esc(e.codigo) : 'ID …' + esc(e.id.slice(-8))}</div></td>
+        <td>${e.lojaNome ? `${esc(e.lojaNome)}<div class="muted2">${esc(e.tvNome || '')}</div>` : '<span class="muted2">—</span>'}</td>
+        <td><span class="plat">${esc(PLAT[e.plataforma] || e.plataforma || '')}</span><div class="muted2">${esc(e.modelo || '')} ${e.versao ? '· v' + esc(e.versao) : ''} ${e.resolucao ? '· ' + esc(e.resolucao) : ''}</div></td>
+        <td><span class="on-dot ${(e.funcao === 'servidor' ? e.sincOnline : e.online) ? 'on' : ''}"></span>${(e.funcao === 'servidor' ? e.sincOnline : e.online) ? 'Ligado' : 'Desligado'}<div class="muted2">${e.funcao === 'servidor' && e.efetivo === 'ativo' ? (e.sincOnline ? (e.sincEmDia ? '✓ configuração em dia' : '⏳ a enviar configuração…') : 'configuração por enviar') : (e.funcao === 'servidor' ? e.sincOnline : e.online) ? (e.ip || '') : 'visto ' + quando(e.visto)}</div></td>
+        <td>${data(e.ativado)}</td>
+        <td><div class="acoes">${e.estado === 'pendente' ? `<button class="btn sm" data-a="usar" data-id="${esc(e.id)}">Ativar</button>` : `
+          ${e.estado === 'suspenso' ? `<button class="btn ok sm" data-a="reativar" data-id="${esc(e.id)}">Reativar</button>` : `<button class="btn warn sm" data-a="suspender" data-id="${esc(e.id)}">Suspender</button>`}
+          ${e.efetivo === 'ativo' && e.funcao === 'servidor' ? `<a class="btn sm" href="/admin?loja=${encodeURIComponent(e.loja)}" title="Configure aqui: as alterações seguem sozinhas para o servidor da loja">⚙️ Configurar loja</a><button class="btn ghost sm" data-a="importar" data-id="${esc(e.id)}" title="Traz para o portal a configuração que está no PC da loja (da última cópia de segurança)">⤓ Importar da loja</button>` : ''}
+          ${e.efetivo === 'ativo' && e.funcao !== 'servidor' ? `<button class="btn sm" data-a="ver" data-id="${esc(e.id)}" title="Estado, captura do ecrã, recarregar">Ver</button>` : ''}
+          <button class="btn ghost sm" data-a="editar" data-id="${esc(e.id)}">Editar</button>
+          ${e.alertaCopia ? `<button class="btn ghost sm" data-a="limpar-alerta" data-id="${esc(e.id)}">Limpar alerta</button>` : ''}`}
+          <button class="btn line sm" data-a="remover" data-id="${esc(e.id)}" title="Remover">✕</button></div></td></tr>`;
+    }).join('') || '<tr><td colspan="7" class="muted2" style="padding:30px;text-align:center">Nenhum equipamento. Instale a app numa TV e ela aparece aqui com um código.</td></tr>';
+  }
+  ['fTexto', 'fLoja', 'fEstado'].forEach(id => $(id).addEventListener('input', renderEquip));
+  $('pendentes').onclick = e => { const p = e.target.closest('[data-cod]'); if (p) { $('aCodigo').value = p.dataset.cod; tvsAtivar(); $('aNome').focus(); } };
+  $('aCodigo').oninput = e => { let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (v.length > 3) v = v.slice(0, 3) + '-' + v.slice(3); e.target.value = v; if (v.length === 7) tvsAtivar(); };
+  $('bAtivar').onclick = async () => {
+    try {
+      await api('/api/fornecedor/ativar', { codigo: $('aCodigo').value, loja: $('aLoja').value, tv: $('aTv').value, nome: $('aNome').value });
+      toast($('aTv').value === '__kiosk' ? '✓ Licença ativada. O kiosk vai começar a funcionar.' : '✓ Licença ativada. O ecrã vai começar a mostrar o conteúdo.'); $('aCodigo').value = ''; $('aNome').value = ''; carregar();
+    } catch (e) { toast(e.message, true); }
+  };
+  const acaoEquip = (id, acao, extra) => api('/api/fornecedor/equipamento', { id, acao, ...(extra || {}) }).then(() => carregar()).catch(e => toast(e.message, true));
+  $('tEquip').onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const eq = R.equipamentos.find(x => x.id === b.dataset.id), a = b.dataset.a;
+    if (a === 'usar') { $('aCodigo').value = eq.codigo; tvsAtivar(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('aNome').focus(); return; }
+    if (a === 'suspender' && !confirm(`Suspender "${eq.nome}"? A TV deixa de mostrar conteúdos.`)) return;
+    if (a === 'remover' && !confirm(`Remover "${eq.nome || eq.codigo}"? A licença é libertada e a TV volta a mostrar um código novo.`)) return;
+    if (a === 'editar') return editarEquip(eq);
+    if (a === 'ver') return verEquip(eq);
+    if (a === 'importar') {
+      if (!confirm(`Substituir a configuração de "${eq.lojaNome}" no portal pela que está no PC da loja (última cópia de segurança)?\n\nA versão atual fica guardada no histórico e pode ser reposta.`)) return;
+      try { const r = await api('/api/fornecedor/importar-loja', { equip: eq.id }); toast(`✓ Configuração importada (cópia de ${new Date(r.data).toLocaleDateString('pt-PT')})`); carregar(); } catch (er) { toast(er.message, true); }
+      return;
+    }
+    acaoEquip(eq.id, a);
+  };
+  function editarEquip(eq) {
+    $('modalCard').innerHTML = `<h3>Editar equipamento</h3>
+      <div class="campo"><label class="lbl">Nome</label><input id="mNome" value="${esc(eq.nome || '')}"></div>
+      <div class="campo"><label class="lbl">Cliente</label><select id="mLoja">${R.lojas.map(l => `<option value="${esc(l.id)}" ${l.id === eq.loja ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}</select></div>
+      <div class="campo"><label class="lbl">Função do ecrã</label><select id="mTv"></select></div>
+      <p class="muted2">${esc(PLAT[eq.plataforma] || eq.plataforma)} ${esc(eq.modelo || '')} · ID ${esc(eq.id)}${eq.hw ? ' · HW ' + esc(eq.hw) : ''}</p>
+      <div class="bts"><button class="btn line sm" id="mDes">Desassociar</button><span style="flex:1"></span><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn" id="mOk">Guardar</button></div>`;
+    const tvs = () => { const l = loja($('mLoja').value); $('mTv').innerHTML = opcoesEcra(l, eq.funcao === 'kiosk' ? '__kiosk' : eq.funcao === 'servidor' ? '__servidor' : eq.tv); };
+    tvs(); $('mLoja').onchange = tvs; $('modal').classList.add('on');
+    $('mCancel').onclick = fecharModal;
+    $('mOk').onclick = async () => { await acaoEquip(eq.id, 'editar', { nome: $('mNome').value, loja: $('mLoja').value, tv: $('mTv').value }); fecharModal(); toast('Equipamento atualizado'); };
+    $('mDes').onclick = async () => { if (!confirm('Desassociar? A TV volta a pedir um código novo.')) return; await acaoEquip(eq.id, 'desassociar'); fecharModal(); };
+  }
+  const fecharModal = () => $('modal').classList.remove('on');
+  $('modal').onclick = e => { if (e.target === $('modal')) fecharModal(); };
+
+  const TIPOS = { tv: '📺', kiosk: '🎫', servidor: '🖥️' };
+  function renderCli() {
+    $('tCli').innerHTML = R.lojas.map(l => {
+      const f = l.fatura, diasT = l.emTeste ? Math.ceil((l.teste.ate - Date.now()) / 864e5) : null;
+      const renov = l.contrato.renovacao ? Math.ceil((new Date(l.contrato.renovacao + 'T12:00') - Date.now()) / 864e5) : null;
+      return `<tr>
+      <td><span class="dot" style="background:${esc(l.corMarca)};margin-right:8px"></span><b>${esc(l.nome)}</b>${l.emTeste ? `<span class="badge teste">teste · ${diasT} d</span>` : ''}${renov != null && renov >= 0 && renov <= 30 ? `<span class="badge renov">renova em ${renov} d</span>` : ''}
+        ${(() => { const sv = R.equipamentos.find(x => x.funcao === 'servidor' && x.loja === l.id && x.efetivo === 'ativo');
+          return sv ? `<div class="muted2" title="Servidor no PC da loja: a configuração fica igual no portal e na loja">🖥️ servidor na loja · ${sv.sincOnline ? (sv.sincEmDia ? '✓ em dia' : '⏳ a sincronizar') : 'desligado (sincroniza quando ligar)'}
+            · <label style="cursor:pointer" title="Ligado: só o portal altera a configuração; na loja fica só de leitura"><input type="checkbox" data-soportal="${esc(l.id)}" ${l.soPortal ? 'checked' : ''} style="vertical-align:-2px"> 🔒 só no portal</label></div>` : ''; })()}
+        <div class="muted2">${esc(l.id)}${l.contrato.inicio ? ' · cliente desde ' + new Date(l.contrato.inicio).toLocaleDateString('pt-PT') : ''}</div></td>
+      <td>${f.porTipo.filter(t => t.n).map(t => `${TIPOS[t.tipo]} ${t.n}`).join(' · ') || '<span class="muted2">nenhum</span>'}<div class="muted2">${l.online} ligados</div></td>
+      <td style="font-size:13px">${f.porTipo.map(t => `${TIPOS[t.tipo]} ${eur(t.preco)}`).join('<br>')}</td>
+      <td><label class="switch" title="Avisos por SMS/WhatsApp (extra)"><input type="checkbox" data-av="${esc(l.id)}" ${l.avisosPermitido ? 'checked' : ''}><span></span></label><div class="muted2">${l.mensagensMes} este mês</div>
+        <label class="muted2" style="display:block;margin-top:6px;cursor:pointer" title="Sinalização digital: só TVs com conteúdos, sem kiosk, balcões nem senhas"><input type="checkbox" data-soconteudos="${esc(l.id)}" ${l.soConteudos ? 'checked' : ''} style="vertical-align:-2px"> 📺 só TVs</label></td>
+      <td><b>${eur(l.mensal)}</b>${f.pct && !l.emTeste ? `<div class="muted2">desconto ${f.pct}% (−${eur(f.desconto)})</div>` : l.emTeste ? '<div class="muted2">grátis em teste</div>' : ''}</td>
+      <td>${l.suspensa ? `<span class="est suspenso">${l.motivoSuspensao === 'teste' ? 'Teste terminou' : 'Suspenso'}</span>` : l.emTeste ? '<span class="est pendente">Em teste</span>' : '<span class="est ativo">Ativo</span>'}</td>
+      <td><div class="acoes"><a class="btn ghost sm" href="/admin?loja=${encodeURIComponent(l.id)}">Backoffice</a><button class="btn ghost sm" data-contrato="${esc(l.id)}">Contrato</button>
+        ${l.emTeste || l.motivoSuspensao === 'teste' ? `<button class="btn ghost sm" data-teste="15" data-id="${esc(l.id)}">+15 dias</button><button class="btn ok sm" data-teste="converter" data-id="${esc(l.id)}">Converter em cliente</button>` : ''}
+        ${l.suspensa ? `<button class="btn ok sm" data-susp="0" data-id="${esc(l.id)}">Reativar</button>` : `<button class="btn warn sm" data-susp="1" data-id="${esc(l.id)}">Suspender</button>`}
+        <button class="btn line sm" data-apagar="${esc(l.id)}" title="Eliminar este cliente" style="color:var(--err)">${icone('x')}</button></div></td></tr>`; }).join('');
+  }
+  function editarContrato(l) {
+    const c = l.contrato, p = c.precos, d = R.config.precos;
+    $('modalCard').innerHTML = `<h3>Contrato · ${esc(l.nome)}</h3>
+      <div class="form" style="grid-template-columns:1fr 1fr"><div><label class="lbl">Início</label><input type="date" id="cIni" value="${esc(c.inicio)}"></div><div><label class="lbl">Renovação</label><input type="date" id="cRen" value="${esc(c.renovacao)}"></div></div>
+      <label class="lbl" style="margin-top:12px">Preços mensais deste cliente (vazio = preço padrão)</label>
+      <div class="form" style="grid-template-columns:1fr 1fr 1fr"><div><label class="lbl">📺 TV</label><input type="number" min="0" step="0.5" id="cPTv" value="${p.tv ?? (l.precoLicenca ?? '')}" placeholder="${d.tv}"></div>
+        <div><label class="lbl">🎫 Kiosk</label><input type="number" min="0" step="0.5" id="cPKiosk" value="${p.kiosk ?? ''}" placeholder="${d.kiosk}"></div>
+        <div><label class="lbl">🖥️ Servidor</label><input type="number" min="0" step="0.5" id="cPServ" value="${p.servidor ?? ''}" placeholder="${d.servidor}"></div></div>
+      <div class="campo" style="margin-top:12px"><label class="lbl">Notas</label><textarea id="cNotas" rows="3" style="width:100%">${esc(c.notas)}</textarea></div>
+      <p class="muted2">Os descontos de volume (Definições) aplicam-se por cima destes preços. Recebe um alerta 30 dias antes da renovação.</p>
+      <div class="bts"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn" id="mOk">Guardar</button></div>`;
+    $('modal').classList.add('on'); $('mCancel').onclick = fecharModal;
+    $('mOk').onclick = async () => {
+      try { await api('/api/fornecedor/loja', { id: l.id, precoLicenca: null, contrato: { inicio: $('cIni').value, renovacao: $('cRen').value, notas: $('cNotas').value,
+        precos: { tv: $('cPTv').value, kiosk: $('cPKiosk').value, servidor: $('cPServ').value } } }); fecharModal(); toast('Contrato guardado'); carregar(); } catch (e) { toast(e.message, true); }
+    };
+  }
+  // ---- Ver equipamento: estado, controlo remoto e captura do ecrã
+  async function verEquip(eq) {
+    const r = eq.relatorio, dur = t => { if (!t) return '—'; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.floor(m / 1440)} dias`; };
+    $('modalCard').classList.add('larga');
+    $('modalCard').innerHTML = `<h3>${eq.funcao === 'kiosk' ? '🎫' : '📺'} ${esc(eq.nome || eq.codigo)} <span class="sp"></span><span class="on-dot ${eq.online ? 'on' : ''}"></span><span class="muted2">${eq.online ? 'Ligado' : 'Desligado · visto ' + quando(eq.visto)}</span></h3>
+      <div class="muted2">${esc(eq.lojaNome || '')} · ${esc(eq.tvNome || '')} · ${esc(PLAT[eq.plataforma] || eq.plataforma || '')} ${esc(eq.modelo || '')}</div>
+      <div class="rel">${r ? `<span>Último relatório</span><b>${quando(r.data)}</b><span>Ligado há</span><b>${dur(r.arranque)}</b><span>Resolução</span><b>${esc(r.resolucao)}</b>
+        <span>Página</span><b style="word-break:break-all">${esc(r.pagina || '—')}</b>${r.ultimaChamada ? `<span>Última chamada</span><b>${esc(r.ultimaChamada)}</b>` : ''}
+        <span>Religações</span><b>${r.reconexoes || 0}</b>${r.erro ? `<span>Último erro</span><b style="color:#be123c">${esc(r.erro)}</b>` : ''}<span>Browser</span><span style="word-break:break-all">${esc(r.ua)}</span>`
+        : '<span>Relatório</span><b>ainda sem dados (o ecrã envia-o a cada minuto)</b>'}</div>
+      <div class="acoes" style="margin-bottom:12px"><button class="btn sm" id="vCap" ${eq.online ? '' : 'disabled'}>📸 Captura do ecrã</button><button class="btn ghost sm" id="vRec" ${eq.online ? '' : 'disabled'}>🔄 Recarregar</button>
+        <button class="btn ghost sm" id="vId" ${eq.online ? '' : 'disabled'}>🔦 Identificar (mostra o nome no ecrã 15 s)</button></div>
+      <div id="vCapBox" class="muted2"></div>
+      <div class="bts"><button class="btn ghost" id="mCancel">Fechar</button></div>`;
+    $('modal').classList.add('on'); $('mCancel').onclick = () => { $('modalCard').classList.remove('larga'); fecharModal(); };
+    const cmd = async (acao, msg) => { try { await api('/api/fornecedor/equipamento', { id: eq.id, acao }); toast(msg); } catch (e) { toast(e.message, true); } };
+    $('vRec').onclick = () => cmd('recarregar', 'Pedido enviado: o ecrã vai recarregar');
+    $('vId').onclick = () => cmd('identificar', 'O ecrã está a mostrar o nome durante 15 s');
+    $('vCap').onclick = async () => {
+      $('vCapBox').innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px;display:inline-block"></span> A pedir a captura ao ecrã…';
+      try { await api('/api/fornecedor/equipamento', { id: eq.id, acao: 'captura' }); } catch (e) { $('vCapBox').textContent = e.message; return; }
+      for (let i = 0; i < 10; i++) {
+        await new Promise(ok => setTimeout(ok, 1000));
+        try { const c = await api(`/api/fornecedor/captura?id=${encodeURIComponent(eq.id)}`);
+          const v = c.altura > c.largura;
+          $('vCapBox').innerHTML = `<div class="cap ${v ? 'v' : ''}" id="capEcra"><iframe sandbox="" id="capFrame" style="width:${c.largura}px;height:${c.altura}px"></iframe></div>
+            <p class="muted2" style="margin-top:6px">Captura de ${new Date(c.data).toLocaleTimeString('pt-PT')} · vídeos e animações aparecem parados.</p>`;
+          $('capFrame').srcdoc = c.html;
+          requestAnimationFrame(() => { $('capFrame').style.transform = `scale(${$('capEcra').clientWidth / c.largura})`; });
+          return; } catch (e) {}
+      }
+      $('vCapBox').textContent = 'O ecrã não respondeu. Pode estar com uma versão antiga do leitor: recarregue-o e tente de novo.';
+    };
+  }
+  $('tCli').addEventListener('change', async e => {
+    if (e.target.dataset.soconteudos) { try { await api('/api/fornecedor/loja', { id: e.target.dataset.soconteudos, soConteudos: e.target.checked }); toast(e.target.checked ? '📺 Cliente só com TVs de conteúdos' : '🎫 Cliente com senhas'); carregar(); } catch (er) { toast(er.message, true); } return; }
+    if (e.target.dataset.soportal) { try { await api('/api/fornecedor/loja', { id: e.target.dataset.soportal, soPortal: e.target.checked }); toast(e.target.checked ? '🔒 Só o portal altera a configuração desta loja' : 'O cliente também pode alterar na loja'); carregar(); } catch (er) { toast(er.message, true); } return; }
+        if (e.target.dataset.av) { try { await api('/api/fornecedor/loja', { id: e.target.dataset.av, avisosPermitido: e.target.checked }); toast(e.target.checked ? 'Avisos ativados para o cliente' : 'Avisos desativados'); carregar(); } catch (er) { toast(er.message, true); } return; }
+    const id = e.target.dataset.preco; if (!id) return;
+    try { await api('/api/fornecedor/loja', { id, precoLicenca: e.target.value }); toast('Preço guardado'); e.target.blur(); carregar(); } catch (er) { toast(er.message, true); }
+  });
+  $('tCli').onclick = async e => {
+    const ct = e.target.closest('[data-contrato]'); if (ct) return editarContrato(loja(ct.dataset.contrato));
+    const ap = e.target.closest('[data-apagar]');
+    if (ap) {
+      const l = loja(ap.dataset.apagar);
+      const nome = prompt(`ELIMINAR "${l.nome}"\n\nApaga a loja, as senhas e o histórico. Os equipamentos dela voltam a mostrar um código (ficam livres para outro cliente) e os utilizadores que só tinham esta loja são apagados.\nAntes é guardada uma cópia de segurança de tudo.\n\nPara confirmar, escreva o nome da loja:`);
+      if (nome === null) return;
+      try { const r = await api('/api/fornecedor/loja', { id: l.id, apagar: true, confirmar: nome }); toast(`🗑 "${l.nome}" eliminada · ${r.equipamentos} equipamento(s) libertado(s)`); carregar(true); }
+      catch (er) { toast(er.message, true); }
+      return;
+    }
+    const tb = e.target.closest('[data-teste]');
+    if (tb) { const l = loja(tb.dataset.id), conv = tb.dataset.teste === 'converter';
+      if (conv && !confirm(`Converter "${l.nome}" em cliente? A partir de agora as licenças contam para a faturação.`)) return;
+      try { await api('/api/fornecedor/loja', conv ? { id: l.id, teste: null, suspensa: false } : { id: l.id, teste: { dias: 15 } }); toast(conv ? '🎉 Convertido em cliente' : 'Teste prolongado 15 dias'); carregar(); } catch (er) { toast(er.message, true); } return; }
+    const b = e.target.closest('[data-susp]'); if (!b) return;
+    const l = loja(b.dataset.id), s = b.dataset.susp === '1';
+    if (s && !confirm(`Suspender "${l.nome}"? Todas as TVs deste cliente mostram "Licença suspensa", o kiosk deixa de dar senhas e o cliente perde acesso ao backoffice.`)) return;
+    try { await api('/api/fornecedor/loja', { id: l.id, suspensa: s }); toast(s ? 'Cliente suspenso' : 'Cliente reativado'); carregar(); } catch (er) { toast(er.message, true); }
+  };
+  $('bNovoCli').onclick = async () => {
+    try { await api('/api/lojas', { id: $('nId').value, nome: $('nNome').value, setor: $('nSetor').value, tipo: $('nTipo').value, corMarca: $('nCor').value, diasTeste: +$('nTeste').value || 0, copiarDe: $('nCopiar').value });
+      toast('Cliente criado'); $('nId').value = $('nNome').value = ''; carregar(true); } catch (e) { toast(e.message, true); }
+  };
+
+  function renderUsers() {
+    $('tUsers').innerHTML = R.utilizadores.map(u => `<tr><td><b>${esc(u.nome)}</b></td><td>${esc(u.utilizador)}</td>
+      <td>${u.papel === 'fornecedor' ? '<span class="est pendente">Fornecedor</span>' : u.papel === 'funcionario' ? '<span class="pill">Funcionário</span>' : '<span class="pill">Gerente</span>'}</td>
+      <td>${u.papel === 'fornecedor' ? '<span class="muted2">todas</span>' : u.lojas.map(id => esc(loja(id)?.nome || id)).join(', ') || '<span class="muted2">nenhuma</span>'}</td>
+      <td>${quando(u.ultimoAcesso)}</td>
+      <td><div class="acoes"><button class="btn ghost sm" data-u="password" data-id="${esc(u.id)}">Nova palavra-passe</button>
+        ${u.papel !== 'fornecedor' ? `<button class="btn ghost sm" data-u="lojas" data-id="${esc(u.id)}">Lojas</button>` : ''}
+        <button class="btn line sm" data-u="apagar" data-id="${esc(u.id)}">✕</button></div></td></tr>`).join('');
+  }
+  $('tUsers').onclick = async e => {
+    const b = e.target.closest('[data-u]'); if (!b) return;
+    const u = R.utilizadores.find(x => x.id === b.dataset.id);
+    try {
+      if (b.dataset.u === 'apagar') { if (!confirm(`Apagar o utilizador "${u.utilizador}"?`)) return; await api('/api/fornecedor/utilizador', { acao: 'apagar', id: u.id }); }
+      if (b.dataset.u === 'password') { const p = prompt(`Nova palavra-passe para "${u.utilizador}" (mín. 8 caracteres):`, gerar()); if (!p) return; await api('/api/fornecedor/utilizador', { acao: 'password', id: u.id, password: p }); toast('Palavra-passe alterada: ' + p); }
+      if (b.dataset.u === 'lojas') return editarLojasUser(u);
+      carregar();
+    } catch (er) { toast(er.message, true); }
+  };
+  function editarLojasUser(u) {
+    let sel = [...u.lojas];
+    const pint = () => $('mChips').innerHTML = R.lojas.map(l => `<button class="chip ${sel.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.nome)}</button>`).join('');
+    $('modalCard').innerHTML = `<h3>Lojas de ${esc(u.nome)}</h3><div class="chips" id="mChips"></div>
+      <div class="bts"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn" id="mOk">Guardar</button></div>`;
+    pint(); $('modal').classList.add('on');
+    $('mChips').onclick = e => { const c = e.target.closest('[data-l]'); if (!c) return; const id = c.dataset.l; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; pint(); };
+    $('mCancel').onclick = fecharModal;
+    $('mOk').onclick = async () => { await api('/api/fornecedor/utilizador', { acao: 'editar', id: u.id, lojas: sel }); fecharModal(); carregar(); toast('Acessos atualizados'); };
+  }
+  const gerar = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+  $('bGerar').onclick = () => { $('uPass').value = gerar(); };
+  function renderUserLojas() { $('uLojas').innerHTML = R.lojas.map(l => `<button class="chip ${novoUserLojas.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.nome)}</button>`).join(''); }
+  $('uLojas').onclick = e => { const c = e.target.closest('[data-l]'); if (!c) return; const id = c.dataset.l; novoUserLojas = novoUserLojas.includes(id) ? novoUserLojas.filter(x => x !== id) : [...novoUserLojas, id]; renderUserLojas(); };
+  $('bNovoUser').onclick = async () => {
+    try {
+      const pass = $('uPass').value;
+      await api('/api/fornecedor/utilizador', { acao: 'criar', nome: $('uNome').value, utilizador: $('uUser').value, password: pass, papel: $('uPapel').value, lojas: novoUserLojas });
+      toast(`Utilizador criado · palavra-passe: ${pass}`); ['uNome', 'uUser', 'uPass'].forEach(i => $(i).value = ''); novoUserLojas = []; renderUserLojas(); carregar();
+    } catch (e) { toast(e.message, true); }
+  };
+  $('bDefs').onclick = async () => {
+    const descontos = $('dDesc').value.split(',').map(x => x.trim().split(':')).filter(x => x.length === 2).map(([min, pct]) => ({ min: +min, pct: +pct }));
+    try { await api('/api/fornecedor/config', { precoPadrao: $('dPTv').value, precos: { tv: $('dPTv').value, kiosk: $('dPKiosk').value, servidor: $('dPServ').value }, descontos,
+      contacto: $('dContacto').value, fuso: $('dFuso').value, alertas: { offlineMin: $('dOff').value, canal: $('dCanal').value, telefone: $('dTel').value, email: $('dEmail').value, ecras: $('dEcras').checked } });
+      toast('Definições guardadas'); carregar(true); } catch (e) { toast(e.message, true); }
+  };
+  ['dOff', 'dCanal', 'dTel', 'dEmail', 'dEcras'].forEach(id => $(id).addEventListener('change', () => $('bDefs').click()));
+  $('vForn').onchange = () => { const pd = (R.config.voz?.padrao || {})[$('vForn').value] || {}; $('vF').placeholder = pd.feminina || 'ID da voz'; $('vM').placeholder = pd.masculina || 'ID da voz'; $('vRegBox').hidden = $('vForn').value !== 'azure'; };
+  const guardarVoz = () => api('/api/fornecedor/config', { voz: { fornecedor: $('vForn').value, chave: $('vChave').value, regiao: $('vReg').value, vozes: { feminina: $('vF').value, masculina: $('vM').value } } });
+  $('bVoz').onclick = async () => { try { await guardarVoz(); toast('Voz guardada · as TVs passam a usá-la'); carregar(true); } catch (e) { toast(e.message, true); } };
+  const ouvirVoz = async genero => {
+    try { await guardarVoz();
+      const r = await fetch('/api/fornecedor/voz-teste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ genero }) });
+      if (!r.ok) throw new Error((await r.json()).erro); new Audio(URL.createObjectURL(await r.blob())).play(); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('bVozF').onclick = () => ouvirVoz('feminina'); $('bVozM').onclick = () => ouvirVoz('masculina');
+  $('bSmtp').onclick = async () => { try { await api('/api/fornecedor/config', { smtp: { host: $('sHost').value, porta: $('sPorta').value, seguranca: $('sSeg').value, utilizador: $('sUser').value, password: $('sPass').value, remetente: $('sDe').value } }); toast('Email guardado'); carregar(true); } catch (e) { toast(e.message, true); } };
+  $('bSmtpTeste').onclick = async () => { $('bSmtpTeste').disabled = true; try { await api('/api/fornecedor/email-teste', { para: $('sTeste').value }); toast('📧 Email de teste enviado'); } catch (e) { toast(e.message, true); } finally { $('bSmtpTeste').disabled = false; } };
+  // ---- Cópias de segurança
+  let CP = null;
+  const tam = b => b > 1e6 ? (b / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+  async function carregarCp() {
+    CP = await api('/api/fornecedor/copias');
+    $('cpLojasCard').hidden = CP.modoLoja;
+    $('tCp').innerHTML = CP.servidores.map(x => {
+      const idade = x.copia ? (Date.now() - x.copia.data) / 3600e3 : null, ok = idade != null && idade < 30;
+      return `<tr><td><b>${esc(x.lojaNome || '')}</b><div class="muted2">${esc(x.nome)} · <span class="on-dot ${x.online ? 'on' : ''}"></span>${x.online ? 'ligado' : 'visto ' + quando(x.visto)}
+          ${x.substituidoPor ? ' · <b>substituído</b>' : ''}${x.restaurarDe ? ' · <b style="color:#1d4ed8">a restaurar…</b>' : ''}${x.restauradoDe ? ' · restaurado ✓' : ''}</div></td>
+        <td>${x.copia ? `<span class="est ${ok ? 'ativo' : 'suspenso'}">${quando(x.copia.data)}</span>` : '<span class="est suspenso">nunca</span>'}</td>
+        <td>${x.copia ? tam(x.copia.bytes) : '—'}</td><td>${x.copia ? x.copia.ficheiros : '—'}</td>
+        <td>${x.copias.length ? `<select data-cpdl="${esc(x.id)}" style="width:auto"><option value="">${x.copias.length} dia${x.copias.length > 1 ? 's' : ''} ⬇</option>${x.copias.map(c => `<option value="${esc(c.nome)}">${esc(c.nome.replace('.json.gz', ''))} · ${tam(c.bytes)}</option>`).join('')}</select>` : '—'}</td>
+        <td>${x.copias.length && !x.substituidoPor ? `<button class="btn warn sm" data-subst="${esc(x.id)}">Substituir PC</button>` : ''}</td></tr>`; }).join('')
+      || '<tr><td colspan="6" class="muted2" style="padding:20px">Ainda não há servidores de loja (Vez.exe) ativados.</td></tr>';
+    const c = CP.central;
+    $('cpCentral').innerHTML = c ? `<p style="margin-bottom:12px">${c.ok ? `☁️ Última cópia enviada para o servidor central: <b>${quando(c.ok)}</b> (${tam(c.bytes || 0)}, ${c.ficheiros || 0} imagens)` : '☁️ Ainda não foi enviada nenhuma cópia para o servidor central.'}
+      ${c.erro ? `<br><span style="color:#be123c">Último erro: ${esc(c.erro)}</span>` : ''}</p>` : '';
+    $('tCpLocal').innerHTML = CP.locais.map(x => `<tr><td>${esc(x.nome.includes('diaria') ? 'Diária' : x.nome.includes('antes-de-restaurar') ? 'Antes de restaurar' : 'Manual')}</td>
+      <td>${new Date(x.data).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${tam(x.bytes)}</td>
+      <td><a class="btn ghost sm" href="/api/fornecedor/copias/local/${encodeURIComponent(x.nome)}">⬇ Descarregar</a></td></tr>`).join('') || '<tr><td colspan="4" class="muted2">Ainda sem cópias.</td></tr>';
+  }
+  $('tCp').addEventListener('change', e => { const id = e.target.dataset.cpdl; if (!id || !e.target.value) return; location.href = `/api/fornecedor/copias/servidor/${encodeURIComponent(id)}/${encodeURIComponent(e.target.value)}`; e.target.value = ''; });
+  $('tCp').addEventListener('click', e => {
+    const b = e.target.closest('[data-subst]'); if (!b) return;
+    const x = CP.servidores.find(s => s.id === b.dataset.subst);
+    const pend = R.equipamentos.filter(q => q.estado === 'pendente' && q.plataforma === 'servidor');
+    $('modalCard').innerHTML = `<h3>Substituir o PC de ${esc(x.lojaNome)}</h3>
+      <ol style="margin:0 0 14px 18px;line-height:1.7;font-size:14px"><li>Instale o <b>Vez.exe</b> no PC novo (pode ser outro nome de loja, os dados vão ser substituídos).</li><li>O PC novo mostra um <b>código</b>. Escreva-o aqui.</li>
+        <li>Em poucos minutos o PC novo descarrega a cópia de <b>${x.copia ? new Date(x.copia.data).toLocaleString('pt-PT') : ''}</b> com as imagens, e a loja volta a funcionar.</li></ol>
+      <div class="campo"><label class="lbl">Código do PC novo</label><input id="sCod" placeholder="ABC-123" style="font-size:20px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center"></div>
+      ${pend.length ? `<div class="pendentes" style="margin-top:0">${pend.map(q => `<span class="pend" data-scod="${esc(q.codigo)}"><span class="on-dot ${q.online ? 'on' : ''}"></span><b>${esc(q.codigo)}</b>${esc(q.modelo || '')}</span>`).join('')}</div>` : ''}
+      <p class="muted2" style="margin-top:10px">O PC antigo fica suspenso (a licença passa para o novo).</p>
+      <div class="bts"><button class="btn ghost" id="mCancel">Cancelar</button><button class="btn" id="mOk">Ativar e restaurar</button></div>`;
+    $('modal').classList.add('on'); $('mCancel').onclick = fecharModal;
+    $('modalCard').querySelectorAll('[data-scod]').forEach(p => { p.onclick = () => { $('sCod').value = p.dataset.scod; }; });
+    $('mOk').onclick = async () => {
+      try { await api('/api/fornecedor/ativar', { codigo: $('sCod').value, loja: x.loja, tv: '__servidor', nome: x.nome + ' (novo)', restaurarDe: x.id });
+        fecharModal(); toast('✓ PC novo ativado. A cópia vai ser restaurada nos próximos minutos.'); carregar(); carregarCp(); } catch (er) { toast(er.message, true); }
+    };
+  });
+  $('bCpAgora').onclick = async () => { $('bCpAgora').disabled = true;
+    try { const r = await api('/api/fornecedor/copias', { acao: 'agora' }); toast(r.central && r.central !== 'ok' ? `Cópia local feita, mas o envio falhou: ${r.central}` : '💾 Cópia de segurança feita', r.central && r.central !== 'ok'); carregarCp(); }
+    catch (e) { toast(e.message, true); } finally { $('bCpAgora').disabled = false; } };
+  $('cpFich').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!confirm(`Restaurar "${f.name}"? TODOS os dados deste servidor (lojas, senhas, utilizadores, licenças) passam a ser os da cópia. O estado atual fica guardado numa cópia "Antes de restaurar".`)) return;
+    try { const dados = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(f); });
+      await api('/api/fornecedor/copias', { acao: 'restaurar-ficheiro', dados, nome: f.name }); toast('Cópia restaurada'); setTimeout(() => location.reload(), 1200); } catch (er) { toast(er.message, true); }
+  };
+
+  // ---- Alertas e registo
+  async function carregarAl() {
+    const [al, au] = await Promise.all([api('/api/fornecedor/alertas'), api('/api/fornecedor/auditoria')]);
+    const IC = { ecra: '📺', teste: '🎁', contrato: '📄', email: '📧', copia: '💾' }, dt = v => new Date(v).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('lAl').innerHTML = al.map(a => `<div class="al ${a.lido ? '' : 'novo'}"><span>${IC[a.tipo] || '🔔'}</span><div>${esc(a.texto)}<small>${dt(a.data)}</small></div></div>`).join('') || '<p class="muted2">Sem alertas.</p>';
+    $('tAud').innerHTML = au.map(a => `<tr><td style="white-space:nowrap" class="muted2">${dt(a.data)}</td><td><b>${esc(a.acao)}</b><div class="muted2">${esc(a.lojaNome || '')}${a.detalhe ? ' · ' + esc(a.detalhe) : ''}</div></td><td class="muted2">${esc(a.quem)}</td></tr>`).join('') || '<tr><td class="muted2">Sem registos.</td></tr>';
+  }
+  $('bAlLidos').onclick = async () => { await api('/api/fornecedor/alertas', { lidos: true }); carregarAl(); carregar(); };
+
+  // ---------- Mensagens
+  let MC = null;
+  async function carregarMsg() {
+    const d = await api('/api/fornecedor/mensagens'); MC = d.config;
+    $('mForn').innerHTML = [['simulacao', '🧪 Simulação (sem custos)'], ['twilio', 'Twilio (SMS + WhatsApp)'], ['meta', 'WhatsApp Business (Meta)']].map(([v, n]) => `<button class="chip ${MC.fornecedor === v ? 'on' : ''}" data-f="${v}">${n}</button>`).join('');
+    $('mTwilio').hidden = MC.fornecedor !== 'twilio'; $('mMeta').hidden = MC.fornecedor !== 'meta';
+    $('tSid').value = MC.twilio.sid; $('tTok').value = MC.twilio.token; $('tSms').value = MC.twilio.deSms; $('tWa').value = MC.twilio.deWhatsapp;
+    $('mPid').value = MC.meta.phoneId; $('mTok').value = MC.meta.token; $('mVer').value = MC.meta.verifyToken; $('mPreco').value = MC.precoMensagem;
+    $('mWebhooks').innerHTML = MC.fornecedor === 'twilio' ? `Webhook a configurar na Twilio (mensagens recebidas): <code>${esc(MC.webhookTwilio)}</code>`
+      : MC.fornecedor === 'meta' ? `Webhook a configurar na Meta: <code>${esc(MC.webhookMeta)}</code> (verify token acima)` : 'Em simulação as mensagens não são enviadas: ficam registadas abaixo e no backoffice de cada loja.';
+    $('tMsg').innerHTML = d.recentes.map(m => `<tr><td>${new Date(m.data).toLocaleString('pt-PT', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</td><td>${esc(m.lojaNome)}</td><td>${esc(m.para)}</td>
+      <td>${m.canal === 'sms' ? '✉️ SMS' : '💬 WhatsApp'}</td><td style="max-width:460px">${esc(m.texto)}</td><td>${m.estado === 'erro' ? `<span class="est suspenso" title="${esc(m.erro)}">erro</span>` : `<span class="est ativo">${esc(m.estado)}</span>`}</td></tr>`).join('') || '<tr><td colspan="6" class="muted2">Sem mensagens.</td></tr>';
+  }
+  $('mForn').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; MC.fornecedor = b.dataset.f; [...$('mForn').children].forEach(x => x.classList.toggle('on', x === b)); $('mTwilio').hidden = MC.fornecedor !== 'twilio'; $('mMeta').hidden = MC.fornecedor !== 'meta'; };
+  $('bMsgGuardar').onclick = async () => {
+    try { await api('/api/fornecedor/mensagens', { fornecedor: MC.fornecedor, precoMensagem: $('mPreco').value,
+      twilio: { sid: $('tSid').value, token: $('tTok').value, deSms: $('tSms').value, deWhatsapp: $('tWa').value }, meta: { phoneId: $('mPid').value, token: $('mTok').value, verifyToken: $('mVer').value } });
+      toast('✓ Definições de mensagens guardadas'); carregarMsg(); } catch (e) { toast(e.message, true); }
+  };
+  const bolha = (cls, t) => { $('sChat').insertAdjacentHTML('beforeend', `<div class="bal ${cls}">${esc(t)}</div>`); $('sChat').scrollTop = 1e6; };
+  $('sEnviar').onclick = async () => {
+    const t = $('sMsg').value.trim(); if (!t) return; bolha('eu', t); $('sMsg').value = '';
+    try { const r = await api('/api/fornecedor/simular-mensagem', { de: $('sTel').value, texto: t, canal: 'whatsapp' }); r.respostas.forEach(x => bolha('ela', x)); carregar(); }
+    catch (e) { bolha('sis', '⚠ ' + e.message); }
+  };
+  $('sMsg').onkeydown = e => { if (e.key === 'Enter') $('sEnviar').click(); };
+  // Recebe as mensagens seguintes (ex.: "está quase", "é a sua vez") no simulador
+  let vistas = new Set();
+  setInterval(async () => {
+    if (tab !== 'msg') return;
+    try { const d = await api('/api/fornecedor/mensagens'); const tel = $('sTel').value.replace(/\D/g, '').slice(-3);
+      d.recentes.slice().reverse().forEach(m => { if (vistas.has(m.id)) return; vistas.add(m.id); if (m.para.endsWith(tel) && Date.now() - m.data < 15000 && !m.senhaSimulada) { if (!$('sChat').textContent.includes(m.texto)) bolha('ela', m.texto); } });
+    } catch (e) {}
+  }, 3000);
+
+  $('temaSlot').appendChild(vezTema.botao());
+  vezPaleta.fonte(() => [
+    ...[...document.querySelectorAll('#tabs [data-t]')].map(b => ({ nome: b.firstChild.textContent.trim(), grupo: 'Separador', ic: '›', ir: () => b.click() })),
+    { nome: 'Ativar equipamento (código)', grupo: 'Ação', ic: '📺', palavras: 'licenca tv kiosk codigo', ir: () => { scrollTo({ top: 0, behavior: 'smooth' }); $('aCodigo').focus(); } },
+    ...(R ? R.lojas.map(l => ({ nome: l.nome, grupo: 'Backoffice do cliente', ic: '🏪', palavras: l.id, ir: () => { location.href = `/admin?loja=${encodeURIComponent(l.id)}`; } })) : []),
+    ...(R ? R.equipamentos.filter(e => e.estado !== 'pendente').map(e => ({ nome: `${e.nome || e.codigo} · ${e.lojaNome || ''}`, grupo: 'Equipamento', ic: e.funcao === 'kiosk' ? '🎫' : e.funcao === 'servidor' ? '🖥️' : '📺', palavras: `${e.codigo} ${e.modelo || ''}`,
+      ir: () => { document.querySelector('#tabs [data-t="equip"]').click(); $('fTexto').value = e.codigo; $('fTexto').dispatchEvent(new Event('input')); } })) : []),
+    { nome: 'Alternar tema claro / escuro', grupo: 'Ação', ic: '🌓', palavras: 'dark modo noturno', ir: () => vezTema.alternar() },
+  ]);
+  $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + tab)); if (tab === 'msg') carregarMsg(); if (tab === 'alertas') carregarAl(); if (tab === 'copias') carregarCp(); };
+  $('bSair').onclick = async () => { await api('/api/logout', {}); location.replace('/login'); };
+  fetch('/api/eu').then(r => r.ok ? r.json() : null).then(u => { if (!u) return location.replace('/login?voltar=/fornecedor'); if (u.papel !== 'fornecedor') return location.replace('/admin'); $('eu').textContent = u.nome; carregar(true); });
+  setInterval(() => carregar(), 5000);
+</script>
+</body>
+</html>

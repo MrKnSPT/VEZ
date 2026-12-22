@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>A sua senha · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  body { min-height: 100dvh; background: var(--bg); }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 10px; padding: 4px 2px 14px; }
+  header img { height: 36px; border-radius: 10px; }
+  header b { font-size: 16px; flex: 1; }
+  header .cod { font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); }
+  .ecra { flex: 1; display: none; flex-direction: column; animation: entrar .4s ease both; }
+  .ecra.on { display: flex; }
+
+  /* Em espera */
+  .anel { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 18px auto 10px; }
+  .anel svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anel circle { fill: none; stroke-width: 14; }
+  .anel .f { stroke: var(--surface-2); } .anel .p { stroke: var(--c, var(--brand)); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.3,.9,.3,1); }
+  .anel .d { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .anel .d small { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+  .anel .d b { font-size: 88px; font-weight: 800; letter-spacing: -.05em; line-height: 1; font-family: var(--font-display); }
+  .anel::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, var(--c, var(--brand)), transparent 70%); opacity: .12; filter: blur(20px); }
+  .anel .d span { font-size: 15px; color: var(--ink-2); }
+  .eta { text-align: center; margin: 8px 0 18px; }
+  .eta b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .eta p { color: var(--ink-2); margin-top: 4px; font-size: 15px; }
+  .quase { display: none; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff7e6; color: #8a5300; font-weight: 600; margin-bottom: 14px; animation: pop .5s both; }
+  .quase.on { display: flex; }
+  .dica { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .dica .ico { color: var(--brand); width: 22px; height: 22px; margin-top: 1px; }
+  .acoes { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .acoes .btn { padding: 16px; font-size: 16px; border-radius: 14px; }
+  .info-linha { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-3); padding: 0 4px; margin-bottom: 14px; }
+
+  /* Chamada */
+  #e-chamada { position: fixed; inset: 0; background: var(--c, var(--brand)); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 5; overflow: hidden; }
+  #e-chamada .onda { position: absolute; width: 90vw; max-width: 500px; aspect-ratio: 1; border-radius: 50%; border: 6px solid rgba(255,255,255,.35); animation: onda 2s ease-out infinite; }
+  #e-chamada .onda:nth-child(2) { animation-delay: 1s; }
+  @keyframes onda { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+  #e-chamada h1 { position: relative; font-size: 34px; font-weight: 800; }
+  #e-chamada .codg { position: relative; font-size: 110px; font-weight: 900; letter-spacing: -.05em; line-height: 1; margin: 12px 0; animation: pop .6s both; }
+  #e-chamada .dir { position: relative; font-size: 24px; font-weight: 700; padding: 14px 24px; border-radius: 99px; background: rgba(0,0,0,.18); display: inline-flex; gap: 10px; align-items: center; }
+
+  /* Fim / avaliação */
+  .fim { text-align: center; padding-top: 30px; }
+  .fim .emoji { font-size: 64px; animation: pop .6s both; }
+  .fim h2 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-top: 10px; }
+  .fim p { color: var(--ink-2); margin-top: 8px; }
+  .estrelas { display: flex; justify-content: center; gap: 8px; margin: 28px 0 18px; }
+  .estrelas button { background: none; border: 0; padding: 4px; cursor: pointer; color: var(--line); transition: transform .15s, color .15s; }
+  .estrelas button .ico { width: 46px; height: 46px; }
+  .estrelas button.on { color: #fbbf24; } .estrelas button.on .ico { fill: #fbbf24; }
+  .estrelas button:active { transform: scale(.85); }
+  textarea { min-height: 90px; resize: none; }
+  .avisoBox { margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+  .avisoBox p { color: var(--ink-2); margin: 4px 0 10px; } .avisoBox small { color: var(--ink-3); font-size: 12px; display: block; margin-top: 8px; }
+  .avCanais { display: flex; gap: 8px; margin-bottom: 10px; } .avCanais button { flex: 1; font: inherit; font-weight: 600; padding: 9px; border-radius: 10px; border: 1.5px solid var(--line); background: none; color: var(--ink); }
+  .avCanais button.on { border-color: var(--brand); background: var(--brand-soft); }
+  .avLinha { display: flex; gap: 8px; } .avLinha .btn { white-space: nowrap; }
+  .avisoOk { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: rgba(22,163,74,.1); color: #15803d; font-weight: 600; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><img id="logo" hidden alt=""><b id="loja"></b><span class="cod" id="hCod"></span></header>
+
+  <section class="ecra" id="e-espera">
+    <div class="quase" id="quase">🔔 <span>Está quase! Comece a dirigir-se ao balcão.</span></div>
+    <div class="anel"><svg viewBox="0 0 220 220"><circle class="f" cx="110" cy="110" r="96"/><circle class="p" id="prog" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="603.2"/></svg>
+      <div class="d"><small>Faltam</small><b id="falta">–</b><span id="faltaTxt">pessoas</span></div></div>
+    <div class="eta"><b id="eta"></b><p id="fila"></p></div>
+    <div class="info-linha"><span id="tirada"></span><span id="ultima"></span></div>
+    <div class="dica"><span id="dicaIco"></span><div><b style="color:var(--ink)">Pode esperar onde quiser.</b><br>Mantenha esta página aberta: o telemóvel vibra e toca quando estiver perto e quando for a sua vez.</div></div>
+    <div class="avisoBox" id="avisoBox" hidden>
+      <b>📲 Prefere fechar esta página?</b><p>Deixe o seu número e avisamos por mensagem quando estiver quase.</p>
+      <div class="avCanais" id="avCanais"></div>
+      <div class="avLinha"><input id="avTel" type="tel" inputmode="tel" placeholder="9xx xxx xxx" autocomplete="tel"><button class="btn" id="avOk">Avisar-me</button></div>
+      <small>Usamos o número só para este aviso e apagamo-lo no fim do atendimento.</small>
+    </div>
+    <div class="avisoOk" id="avisoOk" hidden></div>
+    <div class="acoes">
+      <button class="btn" id="bAvisos"></button>
+      <button class="btn line" id="bDesistir">Já não preciso da senha</button>
+    </div>
+  </section>
+
+  <section class="ecra" id="e-chamada"><div class="onda"></div><div class="onda"></div><h1>É a sua vez! 🎉</h1><div class="codg" id="cCod"></div><div class="dir" id="cBal"></div></section>
+
+  <section class="ecra" id="e-atendida"><div class="fim">
+    <div class="emoji">🙌</div><h2>Obrigado pela visita!</h2><p>Como correu o atendimento?</p>
+    <div class="estrelas" id="estrelas"></div>
+    <div id="comentBox" hidden><textarea id="coment" placeholder="Quer deixar um comentário? (opcional)"></textarea><button class="btn" id="bAvaliar" style="width:100%;margin-top:12px;padding:16px">Enviar avaliação</button></div>
+  </div></section>
+
+  <section class="ecra" id="e-avaliado"><div class="fim"><div class="emoji">💛</div><h2>Obrigado!</h2><p>A sua opinião ajuda-nos a melhorar.</p></div></section>
+  <section class="ecra" id="e-ausente"><div class="fim"><div class="emoji">⏰</div><h2>A sua senha já foi chamada</h2><p>Dirija-se ao balcão e indique a senha <b id="aCod"></b>.</p></div></section>
+  <section class="ecra" id="e-desistiu"><div class="fim"><div class="emoji">👋</div><h2>Senha cancelada</h2><p>Obrigado por avisar! Até à próxima.</p><a class="btn" id="bNova" style="margin-top:24px">Tirar nova senha</a></div></section>
+  <section class="ecra" id="e-erro"><div class="fim"><div class="emoji">🤔</div><h2>Senha não encontrada</h2><p>O código pode ter expirado.</p></div></section>
+</div>
+
+<script src="/vez.js"></script>
+<script>
+  const ID = params.get('id');
+  let ultimoEstado = null, avisouQuase = false, nota = 0, titleT;
+  $('dicaIco').innerHTML = icone('telemovel');
+  $('bAvisos').innerHTML = `${icone('sino')} Ativar som e vibração`;
+  $('estrelas').innerHTML = [1, 2, 3, 4, 5].map(n => `<button data-n="${n}" aria-label="${n} estrelas">${icone('estrela')}</button>`).join('');
+
+  const mostrar = id => document.querySelectorAll('.ecra').forEach(e => e.classList.toggle('on', e.id === 'e-' + id));
+  function vibrar(p) { try { navigator.vibrate?.(p); } catch {} }
+  function notificar(t, corpo) {
+    try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(t, { body: corpo, tag: 'vez', renotify: true }); } catch {}
+  }
+  function piscarTitulo(txt) { clearInterval(titleT); let on = false; titleT = setInterval(() => document.title = (on = !on) ? txt : 'A sua senha · Vez', 900); }
+
+  function render(s) {
+    aplicarMarca(s.loja);
+    $('loja').textContent = s.loja.nome; $('hCod').textContent = s.codigo;
+    if (s.loja.logo) { $('logo').src = s.loja.logo; $('logo').hidden = false; }
+    document.documentElement.style.setProperty('--c', s.fila.cor);
+    const anterior = ultimoEstado; ultimoEstado = s.estado;
+
+    pintarAviso(s);
+    if (s.estado === 'espera') {
+      mostrar('espera'); clearInterval(titleT); document.title = `${s.codigo} · faltam ${s.aFrente}`;
+      $('falta').textContent = s.aFrente;
+      $('faltaTxt').textContent = s.aFrente === 1 ? 'pessoa' : 'pessoas';
+      if (s.aFrente === 0) { $('falta').textContent = '🔜'; $('faltaTxt').textContent = 'é o próximo!'; }
+      const tot = Math.max(1, s.aFrenteInicial + 1);
+      $('prog').style.strokeDashoffset = 603.2 * (1 - (tot - s.aFrente) / tot);
+      $('eta').textContent = (s.aFrente ? `~${s.esperaMin} min de espera` : 'Prepare-se!') + (s.pessoas ? ` · ${textoPessoas(s.pessoas)}` : '');
+      $('fila').textContent = `${s.fila.nome} · senha ${s.codigo}`;
+      $('tirada').textContent = 'Tirada às ' + new Date(s.criada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      if (s.aFrente <= 2 && !avisouQuase) {
+        avisouQuase = true; $('quase').classList.add('on');
+        if (s.aFrenteInicial > 2) { vibrar([200, 100, 200]); chime([660, 880]); notificar('Está quase!', `Senha ${s.codigo}: faltam ${s.aFrente}.`); }
+      }
+    } else if (s.estado === 'chamada') {
+      mostrar('chamada');
+      $('cCod').textContent = s.codigo; $('cBal').innerHTML = s.balcao ? `${icone('seta')} ${esc(s.balcao)}` : 'Dirija-se ao balcão';
+      if (anterior !== 'chamada') {
+        vibrar([500, 200, 500, 200, 800]); chime();
+        notificar('É a sua vez!', `Senha ${s.codigo}${s.balcao ? ' · ' + s.balcao : ''}`); piscarTitulo(`🔔 ${s.codigo}${s.balcao ? ' → ' + s.balcao : ''}`);
+      }
+    } else if (s.estado === 'atendida') {
+      clearInterval(titleT); document.title = 'Obrigado!';
+      mostrar(s.nota ? 'avaliado' : 'atendida');
+    } else if (s.estado === 'ausente') { clearInterval(titleT); $('aCod').textContent = s.codigo; mostrar('ausente'); }
+    else if (s.estado === 'desistiu') { $('bNova').href = `/entrar?loja=${s.loja.id}`; mostrar('desistiu'); }
+  }
+
+  let avCanal = 'whatsapp';
+  function pintarAviso(s) {
+    const disp = s.avisosDisponiveis || [];
+    $('avisoOk').hidden = !s.aviso;
+    if (s.aviso) $('avisoOk').textContent = `✓ Avisamos por ${s.aviso.canal === 'sms' ? 'SMS' : 'WhatsApp'} para ${s.aviso.para}`;
+    $('avisoBox').hidden = !!s.aviso || !disp.length || s.estado !== 'espera';
+    if (!disp.includes(avCanal)) avCanal = disp[0];
+    $('avCanais').innerHTML = disp.length > 1 ? disp.map(c => `<button data-c="${c}" class="${c === avCanal ? 'on' : ''}">${c === 'whatsapp' ? '💬 WhatsApp' : '✉️ SMS'}</button>`).join('') : '';
+  }
+  $('avCanais').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; avCanal = b.dataset.c; [...$('avCanais').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('avOk').onclick = async () => {
+    try { render(await api(`/api/senha/${ID}/aviso`, { telefone: $('avTel').value, canal: avCanal })); toast('✓ Aviso ativado'); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('bAvisos').onclick = async () => {
+    chime([880]); vibrar(80);
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
+    try { await api(`/api/senha/${ID}/ligar`, {}); } catch {}
+    $('bAvisos').innerHTML = `${icone('check')} Avisos ativos`; $('bAvisos').classList.add('ghost'); $('bAvisos').disabled = true;
+  };
+  $('bDesistir').onclick = async () => {
+    if (!confirm('Cancelar a sua senha?')) return;
+    try { render(await api(`/api/senha/${ID}/desistir`, {})); } catch (e) { toast(e.message, true); }
+  };
+  $('estrelas').onclick = e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    nota = +b.dataset.n; vibrar(30);
+    [...$('estrelas').children].forEach((x, i) => x.classList.toggle('on', i < nota));
+    $('comentBox').hidden = false;
+  };
+  $('bAvaliar').onclick = async () => {
+    try { await api(`/api/senha/${ID}/avaliar`, { nota, comentario: $('coment').value }); mostrar('avaliado'); }
+    catch (e) { toast(e.message, true); }
+  };
+
+  if (!ID) mostrar('erro');
+  else {
+    try { localStorage.setItem('vez:ultima', ID); } catch {}
+    ouvir(`/api/senha/${ID}/eventos`, { senha: render }, indicadorLigacao());
+    fetch(`/api/senha/${ID}`).then(r => { if (!r.ok) mostrar('erro'); });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Assinatura: usa a chave da sua empresa (vez-chave.jks). Mantenha SEMPRE a mesma chave,
+// senão as TVs/tablets não aceitam atualizações por cima da versão instalada.
+def chave = file('../vez-chave.jks')
+
+android {
+    namespace 'pt.vez.player'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 21            // Android 5.0+ (as Safire têm Android 9)
+        targetSdk 34
+        versionCode 2
+        versionName "1.1.0"
+        // Endereço por omissão (opcional). Se ficar este, a app pergunta o endereço na primeira vez.
+        buildConfigField "String", "SERVIDOR", "\"https://vez.suaempresa.pt\""
+    }
+
+    flavorDimensions 'tipo'
+    productFlavors {
+        ecra {      // TVs (abre /player; ativação por código no painel do fornecedor)
+            dimension 'tipo'
+            applicationId "pt.vez.player"
+            buildConfigField "String", "MODO", "\"ecra\""
+            resValue "string", "app_name", "Vez TV"
+        }
+        kiosk {     // tablets / monitores táteis de kiosk (abre /kiosk; ativação por código como Kiosk)
+            dimension 'tipo'
+            applicationId "pt.vez.kiosk"
+            buildConfigField "String", "MODO", "\"kiosk\""
+            resValue "string", "app_name", "Vez Kiosk"
+        }
+        chamador {  // tablet do balcão (abre /balcao)
+            dimension 'tipo'
+            applicationId "pt.vez.chamador"
+            buildConfigField "String", "MODO", "\"chamador\""
+            resValue "string", "app_name", "Vez Chamador"
+        }
+    }
+
+    signingConfigs {
+        vez {
+            storeFile chave
+            storePassword System.getenv('VEZ_CHAVE_PASS') ?: 'vez-android'
+            keyAlias 'vez'
+            keyPassword System.getenv('VEZ_CHAVE_PASS') ?: 'vez-android'
+        }
+    }
+
+    buildFeatures { buildConfig true }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig chave.exists() ? signingConfigs.vez : signingConfigs.debug
+        }
+    }
+    // A verificação "lint" do Android não deve impedir a compilação dos APK
+    lint { abortOnError false; checkReleaseBuilds false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // Nomes dos ficheiros: Vez-Ecra-1.1.0.apk e Vez-Chamador-1.1.0.apk
+    applicationVariants.all { v ->
+        v.outputs.all { outputFileName = "Vez-${[ecra: 'TV', kiosk: 'Kiosk', chamador: 'Chamador'][v.flavorName]}-${v.versionName}.apk" }
+    }
+}

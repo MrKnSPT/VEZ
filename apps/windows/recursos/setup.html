@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Vez · Instalação</title>
+<link rel="icon" href="/vez.ico">
+<style>
+  :root { --brand: #ff5a1f; --ink: #0f1420; --ink2: #4b5565; --ink3: #8a94a6; --line: #e6e9ef; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f6f7f9; color: var(--ink); }
+  header { background: #0b0f18; color: #fff; padding: 22px 32px; display: flex; align-items: center; gap: 12px; }
+  header i { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #ff5a1f, #ff2d75); display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 20px; }
+  header b { font-size: 22px; letter-spacing: -.02em; } header span { color: #8a94a6; margin-left: auto; font-size: 13px; }
+  main { padding: 26px 32px 32px; max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; } .sub { color: var(--ink2); margin: 0 0 22px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  label.l { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 6px; }
+  input[type=text], input[type=password], input[type=number] { width: 100%; font: inherit; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; outline: none; }
+  input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(255,90,31,.12); }
+  .g2 { display: grid; grid-template-columns: 1fr 140px; gap: 12px; } .campo { margin-bottom: 14px; }
+  .ecras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ecras button { font: inherit; text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+  .ecras button b { display: block; font-size: 15px; margin: 6px 0 3px; } .ecras button span { font-size: 12.5px; color: var(--ink2); }
+  .ecras button.on { border-color: var(--brand); background: #fff3ee; }
+  .chk { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 15px; } .chk input { width: 18px; height: 18px; accent-color: var(--brand); }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 15px 22px; background: var(--brand); color: #fff; cursor: pointer; font-size: 16px; }
+  .btn:disabled { opacity: .5; cursor: default; } .btn.ghost { background: #eef0f3; color: var(--ink); }
+  .bts { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+  .nota { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+  .prog { text-align: center; padding: 40px 10px; } .spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--brand); border-right-color: transparent; animation: g .8s linear infinite; margin: 0 auto 18px; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .ok { font-size: 46px; } .erro { color: #be123c; background: #fff1f2; border-radius: 10px; padding: 12px; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding: 9px 6px; border-bottom: 1px solid var(--line); } td:first-child { color: var(--ink2); width: 38%; }
+  code { background: #f1f3f6; padding: 3px 7px; border-radius: 6px; font-size: 13px; user-select: all; }
+  a { color: var(--brand); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><i>V</i><b>Vez para Windows</b><span id="ver"></span></header>
+<main>
+  <section id="passo1">
+    <h1 id="tit">Instalar o Vez neste computador</h1>
+    <p class="sub">Este PC fica a ser o <b>servidor da loja</b>: as TVs, o tablet do balcão e os telemóveis ligam-se a ele pela rede da loja.</p>
+    <div class="card">
+      <div class="g2">
+        <div class="campo"><label class="l">Nome da loja</label><input type="text" id="nome" placeholder="ex.: Churrasqueira O Brasido"></div>
+        <div class="campo"><label class="l">Porta</label><input type="number" id="porta" min="1024" max="65000"></div>
+      </div>
+      <div class="campo" id="blocoSenha"><label class="l">Palavra-passe do administrador (backoffice)</label><input type="password" id="senha" placeholder="mínimo 8 caracteres" autocomplete="new-password">
+        <div class="nota" style="margin-top:6px">Utilizador: <b>admin</b>. Guarde esta palavra-passe; é com ela que entra no backoffice.</div></div>
+      <div class="nota" id="notaDados" hidden>✓ Já existem dados de uma instalação anterior: são mantidos (senhas, configurações, imagens e utilizadores).</div>
+    </div>
+    <div class="card">
+      <label class="l">O que este ecrã mostra?</label>
+      <div class="ecras" id="ecras">
+        <button data-e="kiosk"><div>🎫</div><b>Kiosk</b><span>Os clientes tiram senha (ecrã tátil + impressora)</span></button>
+        <button data-e="tv"><div>📺</div><b>TV</b><span>Chamada de senhas e conteúdos</span></button>
+        <button data-e="nenhum"><div>🖥️</div><b>Só servidor</b><span>Sem ecrã, só serve os outros equipamentos</span></button>
+        <button data-e="remoto"><div>📺🔗</div><b>TV extra</b><span>TV ligada ao PC servidor da loja (este PC não é servidor)</span></button>
+        <button data-e="remoto-kiosk"><div>🎫🔗</div><b>Kiosk extra</b><span>Kiosk ligado ao PC servidor da loja (este PC não é servidor)</span></button>
+      </div>
+      <div class="campo" id="blocoRemoto" hidden style="margin-top:14px"><label class="l">Endereço do PC servidor da loja</label><input type="text" id="servidor" placeholder="ex.: 192.168.1.50:3000">
+        <div class="nota" style="margin-top:6px">Este PC não instala servidor: abre o ecrã do servidor indicado. Aparece um código, que se ativa no Painel do fornecedor.</div></div>
+    </div>
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="arranque"> Arrancar automaticamente quando o Windows liga</label>
+      <label class="chk"><input type="checkbox" id="ecraLigado"> Nunca suspender o computador nem desligar o ecrã</label>
+      <label class="chk"><input type="checkbox" id="atalho"> Criar atalho no ambiente de trabalho</label>
+      <p class="nota">🖨️ Impressora de talões: defina-a como <b>impressora predefinida</b> do Windows, com papel de 80 mm e margens a 0. O talão imprime sem janelas.</p>
+    </div>
+    <div class="bts"><a href="#" id="desinst" hidden>Desinstalar o Vez</a><span></span><button class="btn" id="bInstalar">Instalar e iniciar</button></div>
+    <div class="erro" id="erro1" hidden></div>
+  </section>
+
+  <section id="passo2" hidden>
+    <div class="card prog"><div class="spin" id="spin"></div><h1 id="pTit">A instalar…</h1><p class="sub" id="pPasso"></p><div class="erro" id="erro2" hidden></div>
+      <button class="btn ghost" id="bVoltar" hidden>Voltar</button></div>
+  </section>
+
+  <section id="passo3" hidden>
+    <div class="card" style="text-align:center"><div class="ok">✅</div><h1>Vez instalado</h1><p class="sub">O ecrã vai abrir em ecrã inteiro. Guarde estes endereços:</p></div>
+    <div class="card"><table id="enderecos"></table></div>
+    <div class="card" id="cLic" hidden><b>🔑 Ativar a licença</b><p class="nota" style="margin:6px 0 0">O ecrã vai mostrar um <b>código</b>. O seu fornecedor ativa-o no painel dele, e a loja começa a funcionar logo a seguir.</p></div>
+    <div class="card"><p class="nota" style="margin:0">Para sair do ecrã inteiro (técnico): <b>Alt + F4 três vezes seguidas</b>. O servidor continua a funcionar.<br>Para mudar estas opções: menu Iniciar → <b>Vez - Configurar</b>.</p></div>
+    <div class="bts"><span></span><button class="btn" id="bAbrir">Abrir o Vez</button></div>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  // Sinal de vida para o Vez.exe saber que esta janela continua aberta
+  let terminado = false;
+  setInterval(() => fetch('/api/vivo').catch(() => { if (!terminado) { terminado = true; document.querySelector('main').innerHTML = '<div class="card" style="text-align:center;margin-top:40px"><h1>O assistente terminou</h1><p class="sub">Pode fechar esta janela. Para voltar a configurar: menu Iniciar → <b>Vez - Configurar</b>.</p></div>'; } }), 2000);
+  fetch('/api/vivo');
+  let C = null, ecra = 'kiosk', jaInstalado = false;
+  fetch('/api/config').then(r => r.json()).then(d => {
+    C = d.config; jaInstalado = C.instalado; ecra = C.ecra || 'kiosk';
+    $('ver').textContent = 'versão ' + d.versao;
+    $('nome').value = C.nomeLoja || ''; $('porta').value = C.porta || 3000;
+    $('arranque').checked = C.arranque; $('ecraLigado').checked = C.ecraLigado; $('atalho').checked = C.atalho;
+    window._dadosExist = d.dadosExistentes; $('blocoSenha').hidden = d.dadosExistentes; $('notaDados').hidden = !d.dadosExistentes; $('servidor').value = C.servidor || '';
+    if (jaInstalado) { $('tit').textContent = 'Configurar o Vez'; $('bInstalar').textContent = 'Guardar e reiniciar'; $('desinst').hidden = false; }
+    pintarEcras();
+  });
+  function pintarEcras() { [...$('ecras').children].forEach(b => b.classList.toggle('on', b.dataset.e === ecra));
+    const r = ecra.startsWith('remoto'); $('blocoRemoto').hidden = !r; if (r) { $('blocoSenha').hidden = true; } else if (!C || !C.dadosExistentes) { $('blocoSenha').hidden = !!(window._dadosExist); } }
+  $('ecras').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { ecra = b.dataset.e; pintarEcras(); } };
+  $('desinst').onclick = e => { e.preventDefault(); fetch('/api/desinstalar', { method: 'POST' }); };
+  $('bInstalar').onclick = async () => {
+    $('erro1').hidden = true;
+    const senha = $('senha').value;
+    if (ecra.startsWith('remoto') && !$('servidor').value.trim()) { $('erro1').textContent = 'Indique o endereço do PC servidor da loja.'; $('erro1').hidden = false; return; }
+    if (!ecra.startsWith('remoto') && !$('blocoSenha').hidden && senha.length < 8) { $('erro1').textContent = 'Escolha uma palavra-passe com pelo menos 8 caracteres.'; $('erro1').hidden = false; return; }
+    const corpo = { nomeLoja: $('nome').value.trim(), porta: +$('porta').value || 3000, ecra, arranque: $('arranque').checked,
+      ecraLigado: $('ecraLigado').checked, atalho: $('atalho').checked, senha: $('blocoSenha').hidden ? '' : senha, servidor: $('servidor').value.trim() };
+    $('passo1').hidden = true; $('passo2').hidden = false;
+    await fetch('/api/instalar', { method: 'POST', body: JSON.stringify(corpo) });
+    const t = setInterval(async () => {
+      const p = await (await fetch('/api/progresso')).json();
+      $('pPasso').textContent = p.passo || '';
+      if (p.erro) { clearInterval(t); $('spin').hidden = true; $('pTit').textContent = 'Não foi possível concluir'; $('erro2').textContent = p.erro; $('erro2').hidden = false; $('bVoltar').hidden = false; }
+      if (p.feito) {
+        clearInterval(t); $('passo2').hidden = true; $('passo3').hidden = false; $('cLic').hidden = !p.licencas;
+        if (ecra.startsWith('remoto')) { $('enderecos').innerHTML = `<tr><td>Servidor da loja</td><td><code>${C.servidor || $('servidor').value}</code><div class="nota">O ecrã vai mostrar um código: ative-o no Painel do fornecedor como ${ecra === 'remoto-kiosk' ? '🎫 Kiosk' : '📺 TV'}.</div></td></tr>`; return; }
+        const ip = (p.ips && p.ips[0]) || 'IP-deste-PC', base = `http://${ip}:${p.porta}`;
+        $('enderecos').innerHTML = [
+          ['Backoffice', `${base}/login`, 'Utilizador: admin' + (p.senha ? ' · palavra-passe: ' + p.senha : '')],
+          ['TVs (app Vez ou browser)', `${base}/player`, 'A TV mostra um código: ative-o no backoffice → Painel do fornecedor'],
+          ['Tablet do balcão', `${base}/balcao?loja=loja`, ''],
+          ['Kiosk noutro equipamento', `${base}/player`, 'Mostra um código: ative-o como Kiosk (conta como licença)'],
+        ].map(([n, u, x]) => `<tr><td>${n}</td><td><code>${u}</code>${x ? `<div class="nota">${x}</div>` : ''}</td></tr>`).join('')
+          + (p.ips && p.ips.length > 1 ? `<tr><td>Outros IPs deste PC</td><td>${p.ips.slice(1).map(i => `<code>${i}</code>`).join(' ')}</td></tr>` : '');
+      }
+    }, 700);
+  };
+  $('bVoltar').onclick = () => { $('passo2').hidden = true; $('passo1').hidden = false; $('spin').hidden = false; $('erro2').hidden = true; $('bVoltar').hidden = true; };
+  $('bAbrir').onclick = () => { terminado = true; fetch('/api/terminar', { method: 'POST' }); $('bAbrir').disabled = true; $('bAbrir').textContent = 'A abrir…'; setTimeout(() => window.close(), 300); };
+</script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-PT" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0d14">
+<title>Kiosk · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  body { height: 100vh; overflow: hidden; user-select: none; background: radial-gradient(120% 80% at 50% -10%, hsla(var(--brand-h, 15), var(--brand-s, 100%), var(--brand-l, 56%), .35), transparent 60%), #07090f; }
+  .wrap { height: 100%; display: flex; flex-direction: column; padding: clamp(20px, 4vh, 48px) clamp(20px, 5vw, 64px); }
+  header { display: flex; align-items: center; gap: 16px; }
+  header img { height: clamp(40px, 6vh, 64px); border-radius: 12px; }
+  header .nome { font-size: clamp(18px, 2.2vw, 26px); font-weight: 700; flex: 1; }
+  header .hora { font-size: clamp(18px, 2.2vw, 26px); font-weight: 600; color: var(--ink-2); }
+  .ola { margin: clamp(24px, 6vh, 72px) 0 clamp(20px, 4vh, 44px); animation: entrar .6s ease both; }
+  .ola h1 { font-size: clamp(36px, 6vw, 76px); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+  .ola p { font-size: clamp(17px, 2.2vw, 26px); color: var(--ink-2); margin-top: 12px; }
+  .filas { flex: 1; display: grid; gap: clamp(12px, 2vh, 20px); align-content: start; }
+  @media (min-aspect-ratio: 1/1) { .filas { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } }
+  .fila { position: relative; display: flex; align-items: center; gap: clamp(16px, 2.5vw, 28px); text-align: left; width: 100%; cursor: pointer; font: inherit; color: var(--ink);
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: var(--r-lg); padding: clamp(18px, 3vh, 34px) clamp(18px, 2.5vw, 32px);
+    backdrop-filter: blur(20px); transition: transform .15s, background .2s, border-color .2s; animation: entrar .5s ease both; overflow: hidden; }
+  .fila::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, var(--c) 0%, transparent 55%); opacity: .14; transition: opacity .2s; }
+  .fila:active { transform: scale(.98); } .fila:hover::before { opacity: .24; }
+  .fila .letra { width: clamp(64px, 8vh, 92px); aspect-ratio: 1; border-radius: 22px; display: grid; place-items: center; font-size: clamp(30px, 4.2vh, 46px); font-weight: 800; background: var(--c); color: #fff; flex: none; box-shadow: 0 10px 30px -8px var(--c); position: relative; }
+  .fila .txt { flex: 1; position: relative; min-width: 0; }
+  .fila h2 { font-size: clamp(22px, 3.2vh, 34px); font-weight: 700; letter-spacing: -.02em; }
+  .fila .desc { color: var(--ink-2); font-size: clamp(14px, 1.8vh, 18px); margin-top: 4px; }
+  .fila .espera { position: relative; text-align: right; flex: none; }
+  .fila .espera b { display: block; font-size: clamp(22px, 3vh, 32px); font-weight: 800; }
+  .fila .espera span { font-size: clamp(12px, 1.5vh, 15px); color: var(--ink-3); }
+  .fila .livre { color: #4ade80; }
+  /* Design configurável (backoffice → Design do kiosk) */
+  #fundo { position: fixed; inset: -30px; z-index: -2; background-size: cover; background-position: center; }
+  #veu { position: fixed; inset: 0; z-index: -1; }
+  body.f-cor, body.f-imagem { background: var(--kfundo, #0b0f18); }
+  html:not(.dark) body.f-marca { background: radial-gradient(120% 80% at 50% -10%, hsla(var(--brand-h, 15), var(--brand-s, 100%), var(--brand-l, 56%), .22), transparent 60%), #f6f7f9; }
+  html:not(.dark) .fila { background: rgba(255,255,255,.78); border-color: rgba(15,20,32,.08); box-shadow: 0 8px 30px -12px rgba(15,20,32,.18); }
+  body.b-solido .fila { background: var(--c); border-color: transparent; color: #fff; }
+  body.b-solido .fila::before { background: linear-gradient(110deg, rgba(255,255,255,.25), transparent 60%); }
+  body.b-solido .fila .letra { background: rgba(255,255,255,.22); box-shadow: none; }
+  body.b-solido .fila .desc, body.b-solido .fila .espera span { color: rgba(255,255,255,.85); }
+  body.b-solido .fila .livre { color: #fff; }
+  body.b-claro .fila { background: #fff; color: #0f1420; border-color: transparent; box-shadow: 0 10px 34px -12px rgba(0,0,0,.35); }
+  body.b-claro .fila .desc, body.b-claro .fila .espera span { color: #4b5565; }
+  body.b-claro .fila .livre { color: #16a34a; }
+  body.b-contorno .fila { background: transparent; border: 2.5px solid var(--c); backdrop-filter: none; }
+  body.b-contorno .fila::before { opacity: 0; }
+  body.t-compacto .fila { zoom: .84; } body.t-grande .fila { zoom: 1.18; }
+  body.t-compacto .ola h1 { font-size: clamp(30px, 4.6vw, 60px); } body.t-grande .ola h1 { font-size: clamp(40px, 7vw, 90px); }
+  body.c-1 .filas { grid-template-columns: 1fr !important; } body.c-2 .filas { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } body.c-3 .filas { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  body.al-centro .ola, body.al-centro footer { text-align: center; } body.al-centro header .nome { text-align: center; }
+  body.al-centro .fila { flex-direction: column; text-align: center; } body.al-centro .fila .espera { text-align: center; }
+  body.sem-desc .fila .desc { display: none; }
+  /* Palco livre: cada elemento é posicionado em % do ecrã (editor arrastar e largar no backoffice) */
+  #palco { position: fixed; inset: 0; overflow: hidden; }
+  .el { position: absolute; display: flex; align-items: center; box-sizing: border-box; line-height: 1.08; }
+  .el.al-esquerda { justify-content: flex-start; text-align: left; } .el.al-centro { justify-content: center; text-align: center; } .el.al-direita { justify-content: flex-end; text-align: right; }
+  .el.t-texto, .el.t-nome { letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .el img { width: 100%; height: 100%; display: block; }
+  .el.t-rodape { gap: .5em; color: var(--ink-3); }
+  .el.t-servicos { align-items: stretch; }
+  .el.t-servicos .filas { width: 100%; height: 100%; overflow: hidden; align-content: start; }
+  .el.t-servicos.al-centro .fila { flex-direction: column; text-align: center; } .el.t-servicos.al-centro .fila .espera { text-align: center; }
+  .vazio { width: 100%; height: 100%; border: 2px dashed rgba(127,127,127,.5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--ink-3); text-align: center; padding: 8px; }
+  .fila .pri { margin-top: .7em; font-size: clamp(16px, 2.3vh, 26px); } body.b-solido .fila .pri .simb-pri { background: rgba(255,255,255,.22); }
+  .fila.off { opacity: .45; filter: grayscale(.6); } .fila.off .espera b { font-size: clamp(15px, 2vh, 20px); color: var(--ink-2); }
+  #fechado { position: fixed; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; background: rgba(5,7,12,.86); backdrop-filter: blur(18px); color: #fff; }
+  #fechado.on { display: flex; } #fechado .lua { font-size: 90px; } #fechado h1 { font-size: clamp(40px, 6vw, 80px); font-weight: 900; letter-spacing: -.03em; margin-top: 12px; }
+  #fechado p { font-size: clamp(20px, 2.6vw, 32px); color: rgba(255,255,255,.8); margin-top: 14px; } #fechado .prox { margin-top: 26px; font-weight: 800; background: var(--brand); color: #fff; padding: 12px 26px; border-radius: 99px; font-size: clamp(18px, 2.2vw, 26px); }
+  #urgente { position: fixed; left: 0; right: 0; top: 0; z-index: 25; display: none; align-items: center; justify-content: center; gap: 16px; padding: 22px 30px; font-size: clamp(20px, 2.6vw, 30px); font-weight: 800; color: #fff; background: #dc2626; box-shadow: 0 10px 40px rgba(0,0,0,.35); text-align: center; }
+  #urgente.on { display: flex; } #urgente.info { background: var(--brand); } #urgente i { font-style: normal; animation: pulsar 1.4s infinite; }
+  @keyframes pulsar { 50% { transform: scale(1.18); } }
+  /* Modo de edição */
+  body.editar .el { cursor: move; touch-action: none; }
+  body.editar .el > * { pointer-events: none; }
+  body.editar .el:hover { outline: 2px dashed rgba(76,141,255,.7); outline-offset: 2px; }
+  body.editar .el.sel { outline: 3px solid #4c8dff; outline-offset: 2px; z-index: 50; }
+  .pega { position: absolute; width: 22px; height: 22px; background: #fff; border: 3px solid #4c8dff; border-radius: 6px; z-index: 51; pointer-events: auto !important; }
+  .pega.nw { left: -13px; top: -13px; cursor: nwse-resize; } .pega.se { right: -13px; bottom: -13px; cursor: nwse-resize; }
+  .pega.ne { right: -13px; top: -13px; cursor: nesw-resize; } .pega.sw { left: -13px; bottom: -13px; cursor: nesw-resize; }
+  .guia { position: fixed; background: #ff2d75; z-index: 60; pointer-events: none; }
+  .guia.v { top: 0; bottom: 0; width: 2px; } .guia.h { left: 0; right: 0; height: 2px; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-3); font-size: 15px; padding-top: 16px; }
+
+  /* ---- Visual moderno dos cartões (estilo por omissão "vidro") ---- */
+  .fila { border: 0; background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.16), 0 24px 60px -30px rgba(0,0,0,.8);
+    transition: transform .25s var(--ease-spring), box-shadow .25s, background .25s; animation: entrarCartao .7s var(--ease-out) both; }
+  @keyframes entrarCartao { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  .fila::before { opacity: .2; background: radial-gradient(120% 140% at 0% 50%, var(--c), transparent 60%); }
+  .fila:hover::before { opacity: .3; }
+  .fila:active { transform: scale(.975); box-shadow: inset 0 0 0 2px var(--c), 0 10px 30px -20px rgba(0,0,0,.8); }
+  .fila .letra { font-family: var(--font-display); border-radius: 28%; background: linear-gradient(150deg, rgba(255,255,255,.32), rgba(255,255,255,0) 55%), var(--c);
+    box-shadow: 0 14px 34px -10px var(--c), inset 0 1px 0 rgba(255,255,255,.35); }
+  .fila h2 { font-family: var(--font-display); font-weight: 750; letter-spacing: -.025em; }
+  .fila .espera b { font-family: var(--font-display); letter-spacing: -.02em; }
+  .fila .seta { position: relative; flex: none; width: clamp(44px, 5.6vh, 62px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.08); font-size: clamp(20px, 2.6vh, 28px); transition: background .2s, transform .25s var(--ease-spring); }
+  .fila:hover .seta, .fila:active .seta { background: var(--c); transform: translateX(4px); color: #fff; }
+  html:not(.dark) .fila { background: rgba(255,255,255,.85); }
+  html:not(.dark) .fila .seta, body.b-claro .fila .seta { background: rgba(15,20,32,.06); }
+  body.b-solido .fila .seta { background: rgba(255,255,255,.2); }
+  body.b-contorno .fila { box-shadow: none; }
+  body.al-centro .fila .seta { display: none; }
+  .el.t-texto, .el.t-nome { font-family: var(--font-display); }
+  body.f-cor .ambiente, body.f-imagem .ambiente { display: none; }
+  .talao .cod { font-family: var(--font-display); }
+  .talao { animation: talao .7s var(--ease-spring) both; }
+  @keyframes talao { from { opacity: 0; transform: translateY(40px) scale(.92); } }
+
+  /* Ecrã do talão */
+  #fim { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(5,7,12,.82); backdrop-filter: blur(18px); z-index: 10; }
+  #fim.show { display: flex; }
+  .talao { width: min(860px, 100%); background: #fff; color: #0f1420; border-radius: 32px; overflow: hidden; display: grid; grid-template-columns: 1.2fr 1fr; animation: pop .55s cubic-bezier(.2,.9,.3,1.2) both; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+  @media (max-aspect-ratio: 1/1) { .talao { grid-template-columns: 1fr; } }
+  .talao .esq { padding: clamp(28px, 5vh, 52px); background: var(--c, var(--brand)); color: #fff; position: relative; }
+  .talao .esq::after { content: ""; position: absolute; right: -14px; top: 0; bottom: 0; width: 28px; background: radial-gradient(circle at 14px 14px, #fff 9px, transparent 10px) 0 0 / 28px 34px repeat-y; }
+  @media (max-aspect-ratio: 1/1) { .talao .esq::after { display: none; } }
+  .talao .fn { font-size: 20px; font-weight: 600; opacity: .9; }
+  .talao .cod { font-size: clamp(96px, 15vh, 170px); font-weight: 900; letter-spacing: -.05em; line-height: .95; margin: 14px 0 18px; }
+  .talao .pos { font-size: 22px; font-weight: 600; }
+  .talao .pos small { display: block; font-size: 16px; opacity: .85; font-weight: 500; margin-top: 4px; }
+  .talao .dir { padding: clamp(24px, 4vh, 44px); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .talao .dir img { width: min(240px, 60vw); aspect-ratio: 1; border-radius: 16px; border: 1px solid #e6e9ef; padding: 6px; }
+  .talao .dir h3 { font-size: 21px; font-weight: 700; }
+  .talao .dir p { color: #4b5565; font-size: 15px; line-height: 1.45; }
+  .talao .eco { display: inline-flex; gap: 6px; align-items: center; color: #16a34a; font-weight: 600; font-size: 14px; }
+  .botoes { grid-column: 1 / -1; display: flex; gap: 12px; padding: 0 clamp(24px, 4vh, 44px) clamp(24px, 4vh, 36px); background: #fff; }
+  .botoes .btn { flex: 1; padding: 20px; font-size: 19px; border-radius: 16px; }
+  .barra { grid-column: 1 / -1; height: 5px; background: #eef0f3; } .barra i { display: block; height: 100%; background: var(--c, var(--brand)); width: 100%; }
+
+  #teclado { position: fixed; inset: 0; z-index: 20; background: rgba(5,7,12,.9); backdrop-filter: blur(16px); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #teclado.show { display: flex; }
+  .tec { width: min(560px, 100%); background: #fff; color: #0f1420; border-radius: 28px; padding: clamp(22px, 4vh, 40px); text-align: center; animation: pop .4s both; }
+  .tec h2 { font-size: 28px; font-weight: 800; } .tec .sub { color: #4b5565; margin: 8px 0 18px; font-size: 16px; }
+  .canais { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+  .canais button { color: #0f1420; font: inherit; font-weight: 700; font-size: 17px; padding: 12px 20px; border-radius: 14px; border: 2px solid #e6e9ef; background: #fff; cursor: pointer; }
+  .canais button.on { border-color: var(--brand); background: var(--brand-soft); }
+  .num { font-size: 40px; font-weight: 800; letter-spacing: .06em; padding: 14px; border-radius: 16px; background: #f1f3f6; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+  .teclas { display: flex; flex-wrap: wrap; justify-content: center; }
+  .teclas button { width: 30%; margin: 1.5%; font: inherit; font-size: 30px; font-weight: 700; padding: 16px 0; border-radius: 16px; border: 0; background: #f1f3f6; cursor: pointer; color: #0f1420; }
+  .teclas button:active { background: #e6e9ef; transform: scale(.96); }
+  .tbts { display: flex; gap: 12px; margin-top: 16px; } .tbts .btn { flex: 1; padding: 18px; font-size: 19px; border-radius: 16px; }
+  .rgpd { font-size: 13px; color: #8a94a6; margin-top: 14px; }
+  #imp { display: none; }
+  .off-msg { display: none; } .talao.sem-qr .dir > :not(.off-msg) { display: none; } .talao.sem-qr .off-msg { display: block; text-align: center; }
+  #imp.sem-qr #iQr, #imp.sem-qr .qrt { display: none; }
+  @media print {
+    @page { size: 80mm auto; margin: 0; }
+    html, body { background: #fff !important; height: auto; overflow: visible; }
+    body > *:not(#imp) { display: none !important; }
+    #imp { display: block; width: 72mm; margin: 0 auto; padding: 4mm 0 6mm; font-family: Arial, sans-serif; text-align: center; color: #000; }
+    #imp .n { font-size: 50pt; font-weight: 900; margin: 2mm 0; letter-spacing: -1pt; }
+    #imp hr { border: 0; border-top: 1px dashed #000; margin: 3mm 0; }
+    #imp p { margin: 1mm 0; font-size: 10pt; }
+    #imp img { width: 34mm; height: 34mm; }
+  }
+</style>
+</head>
+<body class="f-marca">
+<div id="fundo" hidden></div><div id="veu" hidden></div>
+<div id="palco"></div>
+<div id="urgente"><i>📢</i><span id="urgTxt"></span></div>
+<div id="fechado"><div class="lua">🌙</div><h1>Estamos fechados</h1><p id="fMsg"></p><div class="prox" id="fProx"></div></div>
+
+<div id="fim"><div class="talao" id="talao">
+  <div class="esq"><div class="fn" id="tFila"></div><div class="cod" id="tCod"></div><div class="pos" id="tPos"></div></div>
+  <div class="dir" id="tDir">
+    <img id="tQr" alt="QR code">
+    <h3>📱 Acompanhe no telemóvel</h3>
+    <p>Leia o código com a câmara. Avisamos quando estiver quase a ser a sua vez: pode esperar onde quiser.</p>
+    <span class="eco">🌱 Dispensa o talão em papel</span>
+    <div class="off-msg"><div style="font-size:54px">📶</div><h3>Senha registada</h3><p>O ecrã está sem ligação de momento, mas a sua senha conta: entra na fila pela hora a que a tirou. Aguarde a chamada no ecrã.</p></div>
+  </div>
+  <div class="botoes"><button class="btn ghost" id="bAviso">📲 Avisar-me no telemóvel</button><button class="btn ghost" id="bImp">🖨️ Imprimir talão</button><button class="btn" id="bOk">Concluído</button></div>
+  <div class="barra"><i id="tBarra"></i></div>
+</div></div>
+
+<div id="teclado"><div class="tec">
+  <h2>📲 Receber aviso no telemóvel</h2>
+  <p class="sub">Enviamos uma mensagem quando estiver quase a ser a sua vez e quando for chamado.</p>
+  <div class="canais" id="tCanais"></div>
+  <div class="num" id="tNum">9__ ___ ___</div>
+  <div class="teclas" id="tTeclas"></div>
+  <div class="tbts"><button class="btn ghost" id="tCancel">Cancelar</button><button class="btn" id="tOk" disabled>Enviar</button></div>
+  <p class="rgpd">O seu número é usado apenas para este aviso e é apagado no fim do atendimento.</p>
+</div></div>
+
+<div id="imp"><p><b id="iLoja"></b></p><hr><p id="iFila"></p><div class="n" id="iCod"></div><p id="iPos"></p><hr><img id="iQr" alt=""><p class="qrt">Acompanhe a sua vez no telemóvel</p><p id="iData"></p></div>
+
+<script src="/vez.js"></script>
+<script>
+  const lig = indicadorLigacao();
+  let est = null, ocupado = false, fecharT, barraAnim;
+
+    // Loja sem o módulo de senhas (só gestão de conteúdos)
+  function semSenhas(e) {
+    if (e.loja.modulos?.senhas !== false) return false;
+    document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:var(--font)"><div><div style="font-size:48px">📺</div>
+      <h2 style="margin:12px 0 6px">${esc(e.loja.nome)}</h2><p style="color:var(--ink-3)">Esta loja não usa o sistema de senhas.</p></div></div>`;
+    return true;
+  }
+  function render(e) {
+    try { localStorage.setItem(`vez:est:${LOJA}`, JSON.stringify(e)); } catch {}
+    if (semSenhas(e)) return;
+    est = e; aplicarMarca(e.loja);
+    aplicarDesign(designLocal || e.loja.kiosk || {}, e.loja);
+    // Fechado (horário) e mensagem urgente
+    const fechado = e.loja.aberta === false && !EDITAR;
+    $('fechado').classList.toggle('on', fechado);
+    if (fechado) { $('fMsg').textContent = (e.loja.horario && e.loja.horario.mensagem) || ''; $('fProx').textContent = e.loja.proximaAbertura || ''; $('fProx').hidden = !e.loja.proximaAbertura; if (typeof fechar === 'function') fechar(); }
+    const u = e.loja.urgente;
+    $('urgente').classList.toggle('on', !!u && !EDITAR); $('urgente').classList.toggle('info', !!u && u.tipo === 'info');
+    if (u) $('urgTxt').textContent = u.texto;
+  }
+  const EDITAR = params.get('editar') === '1';
+  let designLocal = null, sel = null, aArrastar = false;
+  if (EDITAR) document.documentElement.classList.add('editar');
+  const orientacao = () => (innerWidth >= innerHeight ? 'h' : 'v');
+
+  function htmlServicos(e, k, el) {
+    const ativas = e.filas.filter(f => f.ativa !== false);
+    const vE = k.mostrarEspera !== false, vT = k.mostrarTempo !== false;
+    const espHtml = f => !vE && !vT ? '' : `<div class="espera">${!f.emEspera ? `<b class="livre">Já!</b><span>sem espera</span>`
+      : vT && vE ? `<b>~${f.esperaEstimadaMin} min</b><span>${f.emEspera} à sua frente</span>`
+      : vT ? `<b>~${f.esperaEstimadaMin} min</b><span>tempo estimado</span>` : `<b>${f.emEspera}</b><span>à sua frente</span>`}</div>`;
+    // Colunas: automático conforme a forma da caixa
+    const wpx = innerWidth * el.w / 100, hpx = innerHeight * el.h / 100, z = (el.tam || 100) / 100;
+    const n = el.colunas === 'auto' ? (hpx > wpx ? 1 : Math.max(1, Math.min(ativas.length, Math.floor(wpx / z / 560) || 1))) : +el.colunas;
+    // Os cartões ocupam a altura disponível (botões grandes, fáceis de tocar), sem ficarem gigantes
+    const linhas = Math.max(1, Math.ceil(ativas.length / n)), gap = Math.min(20, Math.max(12, innerHeight * .02));
+    const alt = Math.max(110, Math.min(innerHeight * .3, innerWidth * .3, (hpx / z - gap * (linhas - 1)) / linhas));
+    return `<div class="filas" style="grid-template-columns:repeat(${n},minmax(0,1fr));grid-auto-rows:${Math.round(alt)}px;zoom:${z}">${ativas.map((f, i) => `
+      <button class="fila tocavel ${f.indisponivel && !EDITAR ? 'off' : ''}" style="--c:${esc(f.cor)};animation-delay:${i * 70}ms" data-fila="${esc(f.id)}" ${f.indisponivel && !EDITAR ? 'disabled' : ''}>
+        <div class="letra">${esc(f.prefixo)}</div>
+        <div class="txt"><h2>${esc(f.nome)}</h2>${f.descricao ? `<div class="desc">${esc(f.descricao)}</div>` : ''}${f.prioridade && f.simbolos !== false ? `<div class="pri">${htmlSimbolosPri()}</div>` : ''}</div>
+        ${f.indisponivel && !EDITAR ? `<div class="espera"><b>${esc(f.indisponivel)}</b></div>` : espHtml(f)}
+        ${f.indisponivel && !EDITAR ? '' : `<div class="seta">${icone('seta')}</div>`}
+      </button>`).join('')}</div>`;
+  }
+  function htmlElemento(el, e, k) {
+    const loja = e.loja;
+    switch (el.tipo) {
+      case 'logo': return loja.logo ? `<img src="${esc(loja.logo)}" alt="" style="object-fit:contain">` : (EDITAR ? '<div class="vazio">Logótipo<br>(carregue-o no painel ao lado)</div>' : '');
+      case 'imagem': return el.url ? `<img src="${esc(el.url)}" alt="" style="object-fit:${el.ajuste};border-radius:${el.raio}px">` : (EDITAR ? '<div class="vazio">Imagem</div>' : '');
+      case 'nome': return `<div>${esc(loja.nome)}</div>`;
+      case 'relogio': return `<div class="hora">${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</div>`;
+      case 'texto': return `<div>${esc(el.texto).replace(/\n/g, '<br>')}</div>`;
+      case 'rodape': return loja.senhaRemota || EDITAR ? `${icone('telemovel')}<span>Também pode tirar senha no telemóvel: leia o QR code na TV</span>` : '';
+      case 'servicos': return htmlServicos(e, k, el);
+    }
+    return '';
+  }
+  function aplicarDesign(k, loja) {
+    const b = document.body, escuro = k.tema !== 'claro';
+    document.documentElement.classList.toggle('dark', escuro);
+    b.className = [`f-${k.fundo || 'marca'}`, `b-${k.botoes || 'vidro'}`, k.mostrarDescricao === false ? 'sem-desc' : '', EDITAR ? 'editar' : ''].join(' ');
+    b.style.setProperty('--kfundo', k.fundo === 'cor' ? k.corFundo : '#000');
+    const img = k.fundo === 'imagem' && k.imagem;
+    $('fundo').hidden = !img; $('veu').hidden = !(img || k.fundo === 'cor');
+    if (img) { $('fundo').style.backgroundImage = `url("${k.imagem}")`; $('fundo').style.filter = k.desfocar ? `blur(${k.desfocar}px)` : ''; }
+    $('veu').style.background = img ? (escuro ? `rgba(0,0,0,${(k.escurecer ?? 45) / 100})` : `rgba(255,255,255,${(k.escurecer ?? 45) / 100})`) : 'transparent';
+    if (aArrastar || !est) return;
+    const lista = (k.layouts && k.layouts[orientacao()]) || [], H = innerHeight;
+    $('palco').innerHTML = lista.filter(el => el.visivel !== false).map((el, i) => {
+      const txt = ['nome', 'relogio', 'texto', 'rodape'].includes(el.tipo);
+      const st = `left:${el.x}%;top:${el.y}%;width:${el.w}%;height:${el.h}%;z-index:${i + 1};` + (txt ? `font-size:${(H * el.tam / 100).toFixed(1)}px;font-weight:${el.peso};` : '')
+        + (el.cor ? `color:${el.cor};` : '') + (el.opacidade < 100 ? `opacity:${el.opacidade / 100};` : '');
+      return `<div class="el t-${el.tipo} al-${el.alinhar} ${el.id === sel ? 'sel' : ''}" data-el="${esc(el.id)}" style="${st}">${htmlElemento(el, est, k)}${EDITAR && el.id === sel ? '<i class="pega nw"></i><i class="pega ne"></i><i class="pega sw"></i><i class="pega se"></i>' : ''}</div>`;
+    }).join('');
+  }
+  let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => est && render(est), 150); });
+
+  // ---- Editor (só com ?editar=1, dentro do backoffice)
+  if (EDITAR) {
+    const pai = msg => parent.postMessage(msg, '*');
+    const guias = [];
+    const limparGuias = () => { guias.splice(0).forEach(g => g.remove()); };
+    const guia = (tipo, pos) => { const g = document.createElement('div'); g.className = 'guia ' + tipo; g.style[tipo === 'v' ? 'left' : 'top'] = pos + '%'; document.body.appendChild(g); guias.push(g); };
+    let op = null;
+    document.addEventListener('pointerdown', ev => {
+      const elDiv = ev.target.closest('[data-el]');
+      if (!elDiv) { sel = null; pai({ vezKSel: null }); return render(est); }
+      ev.preventDefault();
+      const id = elDiv.dataset.el, d = (designLocal || est.loja.kiosk).layouts[orientacao()].find(x => x.id === id);
+      if (sel !== id) { sel = id; pai({ vezKSel: id }); render(est); }
+      const alvo = $('palco').querySelector(`[data-el="${CSS.escape(id)}"]`);
+      const pega = ev.target.classList.contains('pega') ? [...ev.target.classList].find(c => c.length === 2) : null;
+      op = { id, d, alvo, pega, x0: ev.clientX, y0: ev.clientY, o: { x: d.x, y: d.y, w: d.w, h: d.h } };
+      aArrastar = true;
+    });
+    document.addEventListener('pointermove', ev => {
+      if (!op) return;
+      const dx = (ev.clientX - op.x0) / innerWidth * 100, dy = (ev.clientY - op.y0) / innerHeight * 100, o = op.o, d = op.d;
+      const r = v => Math.round(v * 10) / 10;
+      limparGuias();
+      if (!op.pega) {
+        d.x = r(o.x + dx); d.y = r(o.y + dy);
+        // Encaixe: centro do ecrã e margens
+        if (Math.abs(d.x + d.w / 2 - 50) < 1) { d.x = r(50 - d.w / 2); guia('v', 50); }
+        if (Math.abs(d.y + d.h / 2 - 50) < 0.6) { d.y = r(50 - d.h / 2); guia('h', 50); }
+        if (Math.abs(d.x - 5) < 0.8) { d.x = 5; guia('v', 5); } if (Math.abs(d.x + d.w - 95) < 0.8) { d.x = r(95 - d.w); guia('v', 95); }
+      } else {
+        const p = op.pega;
+        if (p.includes('e')) d.w = r(Math.max(2, o.w + dx));
+        if (p.includes('s')) d.h = r(Math.max(1, o.h + dy));
+        if (p.includes('w')) { d.w = r(Math.max(2, o.w - dx)); d.x = r(o.x + o.w - d.w); }
+        if (p.includes('n')) { d.h = r(Math.max(1, o.h - dy)); d.y = r(o.y + o.h - d.h); }
+        // Texto: ao redimensionar na diagonal o tamanho da letra acompanha
+        if (['nome', 'relogio', 'texto', 'rodape'].includes(d.tipo) && op.tam0 == null) op.tam0 = d.tam;
+        if (op.tam0 != null && !ev.shiftKey) d.tam = r(Math.max(0.3, op.tam0 * d.h / o.h));
+      }
+      Object.assign(op.alvo.style, { left: d.x + '%', top: d.y + '%', width: d.w + '%', height: d.h + '%' });
+      if (op.tam0 != null) op.alvo.style.fontSize = (innerHeight * d.tam / 100).toFixed(1) + 'px';
+    });
+    document.addEventListener('pointerup', () => {
+      if (!op) return; limparGuias(); aArrastar = false;
+      const d = op.d; op = null;
+      pai({ vezKEdit: { ori: orientacao(), id: d.id, x: d.x, y: d.y, w: d.w, h: d.h, tam: d.tam } });
+      render(est);
+    });
+    document.addEventListener('keydown', ev => {
+      if (!sel || !designLocal) return;
+      const d = designLocal.layouts[orientacao()].find(x => x.id === sel); if (!d) return;
+      const k = { ArrowLeft: ['x', -0.5], ArrowRight: ['x', 0.5], ArrowUp: ['y', -0.5], ArrowDown: ['y', 0.5] }[ev.key]; if (!k) return;
+      ev.preventDefault(); d[k[0]] = Math.round((d[k[0]] + k[1]) * 10) / 10; render(est);
+      pai({ vezKEdit: { ori: orientacao(), id: d.id, x: d.x, y: d.y, w: d.w, h: d.h, tam: d.tam } });
+    });
+  }
+
+  // Pré-visualização ao vivo no backoffice
+  window.addEventListener('message', ev => {
+    if (!ev.data || !ev.data.vezKiosk) return;
+    designLocal = JSON.parse(JSON.stringify(ev.data.vezKiosk));
+    if ('sel' in ev.data) sel = ev.data.sel;
+    if (est) render(est);
+  });
+
+  // ---- Kiosk sem ligação: se o servidor não responder, a senha é dada na mesma (série de emergência a partir do 501)
+  // e fica guardada neste aparelho até a ligação voltar; aí entra na fila pela hora real em que foi tirada.
+  const CHAVE_OFF = `vez:offline:${LOJA}`, CHAVE_CONT = `vez:offcont:${LOJA}`;
+  const lerLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+  const gravarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const diaLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  const baseOff = () => 500 + ([...(EQUIP_K || LOJA)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 5) * 100;
+  function senhaOffline(fila, pessoas) {
+    const c = lerLS(CHAVE_CONT, {}); if (c.dia !== diaLocal()) { c.dia = diaLocal(); c.n = {}; }
+    const n = (c.n[fila.id] || 0) + 1; c.n[fila.id] = n; gravarLS(CHAVE_CONT, c);
+    const s = { id: uuid(), fila: fila.id, pessoas, codigo: fila.prefixo + String(baseOff() + n).padStart(3, '0'), criada: Date.now() };
+    gravarLS(CHAVE_OFF, [...lerLS(CHAVE_OFF, []).filter(x => new Date(x.criada).toDateString() === new Date().toDateString()), s]);
+    pendentesOff();
+    return { ...s, filaNome: fila.nome, fila: { id: fila.id, cor: fila.cor }, offline: true };
+  }
+  let aSincronizar = false;
+  async function sincronizarOff() {
+    const l = lerLS(CHAVE_OFF, []); if (!l.length || aSincronizar) return;
+    aSincronizar = true;
+    try {
+      const r = await fetch(`/api/loja/${encodeURIComponent(LOJA)}/senhas-offline`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ equip: EQUIP_K, senhas: l }) });
+      if (r.ok) { const d = await r.json(); const feitos = new Set(d.resultados.map(x => x.id)); gravarLS(CHAVE_OFF, lerLS(CHAVE_OFF, []).filter(x => !feitos.has(x.id))); }
+    } catch {} finally { aSincronizar = false; pendentesOff(); }
+  }
+  function pendentesOff() {
+    const n = lerLS(CHAVE_OFF, []).length; let el = $('offAviso');
+    if (!el) { el = document.createElement('div'); el.id = 'offAviso'; el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:60;background:rgba(0,0,0,.65);color:#fde68a;font:600 12px system-ui;padding:6px 10px;border-radius:99px;pointer-events:none'; document.body.appendChild(el); }
+    el.hidden = !n; el.textContent = `⏳ ${n} senha${n > 1 ? 's' : ''} por sincronizar`;
+  }
+  setInterval(sincronizarOff, 8000); setTimeout(sincronizarOff, 1500);
+  // Pede a senha ao servidor; null = servidor inalcançável (rede em baixo, servidor parado ou a reiniciar)
+  async function pedirSenha(corpo) {
+    let r;
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+      r = await fetch(`/api/loja/${encodeURIComponent(LOJA)}/senha`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: ctl.signal });
+      clearTimeout(t);
+    } catch { return null; }
+    if (r.status >= 502) return null;
+    const d = await r.json().catch(() => null);
+    if (!d) return null;
+    if (!r.ok) throw new Error(d.erro || 'Erro');
+    return d;
+  }
+
+  $('palco').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-fila]'); if (!b || ocupado || EDITAR) return;
+    ocupado = true;
+    try {
+      const fM = est && est.filas.find(f => f.id === b.dataset.fila);
+      let pessoas;
+      if (fM && fM.modoMesa) { pessoas = await escolherPessoas(fM, { grande: true }); if (!pessoas) { ocupado = false; return; } }
+      let s = await pedirSenha({ fila: b.dataset.fila, equip: EQUIP_K, pessoas });
+      if (!s) { if (!fM) throw new Error('Sem ligação ao servidor'); s = senhaOffline(fM, pessoas); setTimeout(sincronizarOff, 3000); }
+      const kc = (est && est.loja.kiosk) || {}, vE = kc.mostrarEspera !== false, vT = kc.mostrarTempo !== false;
+      const pos = s.offline ? 'Aguarde a chamada no ecrã' : !vE ? 'Aguarde a chamada' : s.aFrente ? `${s.aFrente} ${s.pessoas ? 'grupo' : 'pessoa'}${s.aFrente > 1 ? 's' : ''} à sua frente` : 'É o próximo!';
+      const eta = s.offline ? 'Guarde esta senha' : s.aFrente && vT ? `Tempo estimado: ~${s.esperaMin} min` : vE || vT ? 'Aguarde a chamada no ecrã' : 'A sua senha vai aparecer no ecrã';
+      const qr = s.offline ? '' : `/qr.svg?d=${encodeURIComponent(s.url)}`;
+      $('talao').style.setProperty('--c', s.fila.cor);
+      const nomeF = s.pessoas ? `${s.filaNome} · ${textoPessoas(s.pessoas)}` : s.filaNome;
+      $('tFila').textContent = nomeF; $('tCod').textContent = s.codigo;
+      $('tPos').innerHTML = `${pos}<small>${eta}</small>`;
+      $('talao').classList.toggle('sem-qr', !!s.offline); $('imp').classList.toggle('sem-qr', !!s.offline);
+      if (qr) { $('tQr').src = qr; $('iQr').src = qr; } else { $('tQr').removeAttribute('src'); $('iQr').removeAttribute('src'); }
+      $('iLoja').textContent = est.loja.nome; $('iFila').textContent = nomeF; $('iCod').textContent = s.codigo;
+      $('iPos').textContent = `${pos} · ${eta}`; $('iData').textContent = new Date(s.criada).toLocaleString('pt-PT');
+      const modo = est.loja.talao;
+      $('bImp').hidden = modo !== 'pedir';
+      senhaAtual = s; $('bAviso').hidden = s.offline || !(est.loja.avisos && est.loja.avisos.canais.length);
+      $('fim').classList.add('show');
+      if (modo === 'auto') { if (qr) $('iQr').onload = () => { window.print(); $('iQr').onload = null; }; else setTimeout(() => window.print(), 200); }
+      agendarFecho(15);
+    } catch (err) { toast(err.message, true); ocupado = false; }
+  });
+
+  function agendarFecho(seg) {
+    clearTimeout(fecharT); barraAnim?.cancel();
+    barraAnim = $('tBarra').animate([{ width: '100%' }, { width: '0%' }], { duration: seg * 1000, easing: 'linear', fill: 'forwards' });
+    fecharT = setTimeout(fechar, seg * 1000);
+  }
+  function fechar() { clearTimeout(fecharT); $('fim').classList.remove('show'); ocupado = false; }
+  $('bOk').onclick = fechar;
+
+  // Aviso por SMS / WhatsApp (teclado numérico no ecrã)
+  let senhaAtual = null, numero = '', canal = 'whatsapp';
+  const pintarNum = () => { const d = (numero + '_________').slice(0, 9); $('tNum').textContent = `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 9)}`; $('tOk').disabled = !/^9\d{8}$/.test(numero); };
+  $('tTeclas').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✕'].map(k => `<button data-k="${k}">${k}</button>`).join('');
+  $('bAviso').onclick = () => {
+    clearTimeout(fecharT); barraAnim?.cancel();
+    const cs = est.loja.avisos.canais; canal = cs.includes('whatsapp') ? 'whatsapp' : 'sms';
+    $('tCanais').innerHTML = cs.map(c => `<button data-c="${c}" class="${c === canal ? 'on' : ''}">${c === 'whatsapp' ? '💬 WhatsApp' : '✉️ SMS'}</button>`).join('');
+    numero = ''; pintarNum(); $('teclado').classList.add('show');
+  };
+  $('tCanais').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; canal = b.dataset.c; [...$('tCanais').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('tTeclas').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+    if (k === '⌫') numero = numero.slice(0, -1); else if (k === '✕') numero = ''; else if (numero.length < 9) numero += k; pintarNum(); };
+  const fecharTeclado = () => { $('teclado').classList.remove('show'); agendarFecho(8); };
+  $('tCancel').onclick = fecharTeclado;
+  $('tOk').onclick = async () => {
+    $('tOk').disabled = true;
+    try { const r = await api(`/api/senha/${senhaAtual.id}/aviso`, { telefone: numero, canal }); toast(`✓ Vai receber o aviso por ${canal === 'whatsapp' ? 'WhatsApp' : 'SMS'} (${r.avisoRegistado.para})`); $('bAviso').hidden = true; fecharTeclado(); }
+    catch (er) { toast(er.message, true); $('tOk').disabled = false; }
+  };
+  $('bImp').onclick = () => { window.print(); $('bImp').disabled = true; setTimeout(() => $('bImp').disabled = false, 3000); agendarFecho(6); };
+
+  // Licença: o kiosk só funciona como equipamento ativado (/player → código → "Kiosk" no painel do fornecedor),
+  // com sessão iniciada (pré-visualização) ou no próprio PC servidor da loja.
+  const EQUIP_K = params.get('equip') || '';
+  if (!EQUIP_K && params.get('local') !== '1') fetch('/api/eu').then(r => { if (!r.ok) location.replace('/player'); });
+  if (params.get('preview') === '1' && window.top === window) { const m = document.createElement('div'); m.textContent = 'Pré-visualização · para usar na loja, ative o kiosk com /player';
+    m.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;background:#ff2d75;color:#fff;font:700 14px system-ui;padding:8px 14px;border-radius:99px'; document.body.appendChild(m); }
+  fundoAmbiente();
+  // Sem servidor ao abrir: mostra o último estado conhecido (e dá senhas em modo sem ligação)
+  setTimeout(() => { if (!est) { try { const e = JSON.parse(localStorage.getItem(`vez:est:${LOJA}`)); if (e) render(e); } catch {} } }, 3500);
+  try { if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js'); } catch {}
+  // Diagnóstico: em vez de ficar eternamente "A religar", explica porque é que o kiosk não abre
+  (async () => {
+    const u = `/api/loja/${LOJA}/eventos?kiosk=1${params.get('preview') === '1' ? '&preview=1' : ''}${EQUIP_K ? '&equip=' + encodeURIComponent(EQUIP_K) : ''}`;
+    let r; const ctl = new AbortController();
+    try { r = await fetch(u, { signal: ctl.signal }); } catch { return; } // sem servidor: o modo sem ligação trata disso
+    if (r.ok) { ctl.abort(); return; }
+    const erro = (await r.json().catch(() => ({}))).erro || '';
+    let lojas = []; try { const x = await fetch('/api/lojas'); if (x.ok) lojas = await x.json(); } catch {}
+    const ligar = l => `<a href="/kiosk?loja=${encodeURIComponent(l.id)}&preview=1" style="display:block;margin:8px 0;padding:12px 16px;border-radius:12px;background:#ff5a1f;color:#fff;text-decoration:none;font-weight:700">${esc(l.nome)} →</a>`;
+    const msg = r.status === 404 ? `A loja "<b>${esc(LOJA)}</b>" não existe neste servidor.`
+      : `Este kiosk ainda não está autorizado (${esc(erro)}).`;
+    const ajuda = lojas.length ? `<p style="margin:14px 0 6px;color:#94a3b8">Abrir a pré-visualização de:</p>${lojas.slice(0, 8).map(ligar).join('')}`
+      : `<p style="margin-top:14px;color:#94a3b8">Entre primeiro no <a href="/login?voltar=${encodeURIComponent(location.pathname + location.search)}" style="color:#ff8a5c">backoffice</a> para pré-visualizar, ou ative este aparelho como kiosk em <a href="/player" style="color:#ff8a5c">/player</a>.</p>`;
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b0f18;color:#e2e8f0;display:grid;place-items:center;font-family:system-ui,sans-serif;text-align:center;padding:20px';
+    d.innerHTML = `<div style="max-width:440px"><div style="font-size:46px">🎫</div><h2 style="margin:8px 0">Kiosk</h2><p>${msg}</p>${ajuda}</div>`;
+    document.body.appendChild(d);
+  })();
+  ouvir(`/api/loja/${LOJA}/eventos?kiosk=1${params.get('preview') === '1' ? '&preview=1' : ''}${EQUIP_K ? '&equip=' + encodeURIComponent(EQUIP_K) : ''}`, { estado: render }, lig);
+  const relogio = () => document.querySelectorAll('.t-relogio .hora').forEach(h => { h.textContent = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); });
+  relogio(); setInterval(relogio, 5000);
+</script>
+</body>
+</html>

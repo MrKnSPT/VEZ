@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(70% 60% at 15% 0%, rgba(255,90,31,.18), transparent 60%), radial-gradient(60% 50% at 100% 100%, rgba(139,92,246,.14), transparent 60%), var(--bg); }
+  .caixa { width: min(400px, 100%); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 900; letter-spacing: -.04em; justify-content: center; margin-bottom: 26px; }
+  .logo i { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #ff5a1f, #ff2d75); display: grid; place-items: center; font-style: normal; color: #fff; font-size: 20px; }
+  .card { padding: 28px; }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .sub { color: var(--ink-3); font-size: 14px; margin-bottom: 22px; }
+  .campo { margin-bottom: 14px; }
+  .btn { width: 100%; padding: 14px; margin-top: 6px; }
+  .erro { color: var(--err); font-size: 14px; min-height: 20px; margin-top: 10px; text-align: center; }
+  .rod { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <div class="logo"><i>V</i>vez</div>
+  <form class="card" id="f">
+    <h1>Entrar</h1>
+    <p class="sub">Backoffice e painel do fornecedor</p>
+    <div class="campo"><label class="lbl" for="u">Utilizador</label><input id="u" autocomplete="username" required autofocus></div>
+    <div class="campo"><label class="lbl" for="p">Palavra-passe</label><input id="p" type="password" autocomplete="current-password" required></div>
+    <button class="btn" id="b">Entrar</button>
+    <div class="erro" id="erro"></div>
+  </form>
+  <p class="rod">Esqueceu-se da palavra-passe? Contacte o seu fornecedor.</p>
+</div>
+<script src="/vez.js"></script>
+<script>
+  const destino = u => u.papel === 'funcionario' ? (params.get('voltar') || '').startsWith('/balcao') ? params.get('voltar') : `/balcao?loja=${encodeURIComponent((u.lojas || [])[0] || '')}`
+    : params.get('voltar') && params.get('voltar').startsWith('/') ? params.get('voltar') : '/admin';
+  fetch('/api/eu').then(r => r.ok ? r.json() : null).then(u => { if (u) location.replace(destino(u)); });
+  $('f').onsubmit = async e => {
+    e.preventDefault(); $('erro').textContent = ''; $('b').disabled = true;
+    try { const u = await api('/api/login', { utilizador: $('u').value, password: $('p').value }); location.replace(destino(u)); }
+    catch (er) { $('erro').textContent = er.message; $('b').disabled = false; $('p').select(); }
+  };
+</script>
+</body>
+</html>

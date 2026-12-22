@@ -1,0 +1,1731 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<link rel="manifest" id="manif" href="/app.webmanifest?e=admin">
+<link rel="icon" href="/icones/vez-192.png"><link rel="apple-touch-icon" href="/icones/vez-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>(function(){var q=new URLSearchParams(location.search).get('loja');if(q)document.getElementById('manif').href='/app.webmanifest?e=admin&loja='+encodeURIComponent(q);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(function(){});})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backoffice · Vez</title>
+<link rel="stylesheet" href="/vez.css">
+<style>
+  .layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  nav { background: #0b0f18; color: #c9d1de; padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .logo-vez { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -.03em; padding: 0 8px 18px; }
+  .logo-vez i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #ff5a1f, #ff2d75); display: grid; place-items: center; font-style: normal; font-size: 16px; }
+  .lojaSel { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #151b28; margin-bottom: 18px; }
+  .lojaSel .av { width: 34px; height: 34px; border-radius: 9px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; flex: none; background-size: cover; background-position: center; }
+  .lojaSel select { background: transparent; border: 0; color: #fff; font-weight: 600; padding: 4px; box-shadow: none; }
+  .lojaSel select option { color: #000; }
+  nav a { display: flex; align-items: center; gap: 12px; color: #a7b0c0; text-decoration: none; padding: 10px 12px; border-radius: 10px; margin-bottom: 2px; font-size: 15px; font-weight: 500; transition: .15s; }
+  nav a:hover { background: #151b28; color: #fff; }
+  nav a.on { background: var(--brand); color: var(--brand-ink); }
+  nav .sep { margin: 14px 12px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #5b6578; font-weight: 700; }
+  nav .rod { margin-top: auto; font-size: 12px; color: #5b6578; padding: 12px 12px 0; border-top: 1px solid #1a2030; }
+  nav .rod b { display: block; color: #e2e7ef; font-size: 13.5px; margin-bottom: 2px; }
+  nav .rod a { display: inline; padding: 0; margin: 0 10px 0 0; font-size: 12.5px; color: #8a94a6; background: none !important; text-decoration: underline; cursor: pointer; }
+  nav a.forn { background: linear-gradient(135deg, rgba(255,90,31,.18), rgba(139,92,246,.18)); color: #fff; margin-top: 8px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 12px; align-items: center; }
+    .logo-vez { padding: 0 8px 0 0; } .lojaSel { margin: 0; flex: 1; min-width: 0; } nav .sep, nav .rod { display: none; } nav a { padding: 8px 10px; font-size: 14px; flex: none; }
+    #menu { display: flex; width: 100%; overflow-x: auto; gap: 4px; padding-top: 8px; scrollbar-width: none; } main { padding-top: 20px; }
+  }
+  main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1280px; width: 100%; min-width: 0; overflow-x: hidden; }
+  .tab { display: none; animation: entrar .35s ease both; } .tab.on { display: block; }
+  body.gerida .salvar, body.gerida .bGuardarCfg, body.gerida #bAddFila, body.gerida #bAddBalc { display: none !important; }
+  .cab { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .cab h1 { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+  .cab p { color: var(--ink-3); margin-top: 4px; }
+  .cab .sp { flex: 1; }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  h3 .sp { flex: 1; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi { position: relative; overflow: hidden; }
+  .kpi .l { font-size: 13px; color: var(--ink-3); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .kpi .v { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; }
+  .kpi .s { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .kpi.destaque { background: var(--brand); color: var(--brand-ink); border: 0; }
+  .kpi.destaque .l, .kpi.destaque .s { color: inherit; opacity: .8; }
+  .g2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .g2b { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  @media (max-width: 1050px) { .g2, .g2b { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Gráfico de barras */
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 210px; padding-top: 20px; }
+  .chart .col { flex: 1; height: 100%; display: flex; align-items: flex-end; position: relative; }
+  .chart .prev { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 6px 6px 0 0; background: repeating-linear-gradient(-45deg, var(--surface-2), var(--surface-2) 4px, var(--line) 4px, var(--line) 8px); }
+  .chart .real { position: relative; width: 100%; border-radius: 6px 6px 0 0; background: var(--brand); min-height: 2px; transition: height .6s cubic-bezier(.3,.9,.3,1); }
+  .chart .col.agora .real { box-shadow: 0 0 0 3px var(--brand-soft); }
+  .chart .n { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--ink-3); font-weight: 600; }
+  .chart .col:hover .real { filter: brightness(1.1); }
+  .eixo { display: flex; gap: 4px; font-size: 10.5px; color: var(--ink-3); margin-top: 6px; } .eixo span { flex: 1; text-align: center; }
+  .legenda { display: flex; gap: 16px; font-size: 12px; color: var(--ink-3); font-weight: 500; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* Sugestões */
+  .sugs { display: flex; flex-direction: column; gap: 10px; }
+  .sug { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); animation: entrar .4s ease both; }
+  .sug .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: rgba(59,130,246,.14); color: var(--info); }
+  .sug.alerta .ic { background: rgba(245,158,11,.16); color: #d97706; } .sug.ok .ic { background: rgba(22,163,74,.14); color: var(--ok); }
+  .sug b { display: block; font-size: 14px; } .sug p { font-size: 13px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+  .ia { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+
+  /* Balcões ao vivo */
+  .balcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .bal { text-align: center; position: relative; overflow: hidden; }
+  .bal .n { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .bal .c { font-size: 38px; font-weight: 900; letter-spacing: -.03em; margin: 6px 0 2px; }
+  .bal .t { font-size: 12px; color: var(--ink-3); }
+  .bal .barra { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c, var(--line)); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  tr:last-child td { border-bottom: 0; }
+  td input:not([type=checkbox]), td select { padding: 7px 10px; }
+  .tbl-wrap { overflow-x: auto; }
+  .est { font-weight: 600; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+  .est.espera { background: rgba(245,158,11,.14); color: #b45309; } .est.chamada { background: rgba(59,130,246,.14); color: #1d4ed8; }
+  .est.atendida { background: rgba(22,163,74,.12); color: #15803d; } .est.ausente, .est.desistiu { background: rgba(225,29,72,.1); color: #be123c; }
+
+  /* Satisfação */
+  .sat { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .sat .big { font-size: 58px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+  .sat .big small { font-size: 20px; color: var(--ink-3); font-weight: 600; }
+  .stars { color: #fbbf24; font-size: 20px; letter-spacing: 2px; }
+  .dist { flex: 1; min-width: 200px; } .dist div { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; color: var(--ink-2); }
+  .dist i { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; } .dist i b { display: block; height: 100%; background: #fbbf24; border-radius: 99px; }
+  .coments { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow: auto; }
+  .coment { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+  .coment .meta { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .linha-sw { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .linha-sw:last-child { border: 0; } .linha-sw b { display: block; font-size: 15px; } .linha-sw span { font-size: 13px; color: var(--ink-3); }
+  .cores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .cores button { width: 30px; height: 30px; border-radius: 9px; border: 2px solid transparent; cursor: pointer; }
+  .cores button.on { border-color: var(--ink); }
+  .logoBox { display: flex; align-items: center; gap: 14px; }
+  .logoBox .prev { width: 64px; height: 64px; border-radius: 16px; background: var(--surface-2) center / cover; display: grid; place-items: center; color: var(--ink-3); font-size: 12px; border: 1px dashed var(--line); }
+  .salvar { position: sticky; bottom: 16px; display: flex; justify-content: flex-end; margin-top: 18px; }
+  .salvar .btn { box-shadow: var(--shadow-lg); padding: 14px 24px; }
+
+  .drop { display: flex; align-items: center; justify-content: center; gap: 14px; border: 2px dashed var(--line); border-radius: 16px; padding: 22px; text-align: left; color: var(--ink-3); cursor: pointer; transition: .15s; margin-bottom: 18px; }
+  .drop:hover, .drop.over { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+  .drop .ico { width: 34px; height: 34px; color: var(--brand); }
+  .infoTv { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .infoTv .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
+  .infoTv p { flex: 1; min-width: 240px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .infoTv .nums { display: flex; gap: 22px; } .infoTv .nums b { display: block; font-size: 22px; font-weight: 800; } .infoTv .nums span { font-size: 12px; color: var(--ink-3); }
+  .guardado { font-size: 13px; color: var(--ink-3); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: opacity .3s; }
+  .mlist { display: flex; flex-direction: column; gap: 12px; }
+  .mrow { display: grid; grid-template-columns: 26px 188px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s, opacity .2s, transform .2s; animation: entrar .3s ease both; }
+  .mrow.arrastar { opacity: .4; } .mrow.alvo { box-shadow: 0 0 0 2px var(--brand); }
+  .mrow.off .thumb { filter: grayscale(1); opacity: .55; }
+  .pega { cursor: grab; color: var(--ink-3); display: grid; place-items: center; height: 141px; font-size: 20px; user-select: none; }
+  .thumb { position: relative; width: 188px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #05070c; }
+  .thumb .slide { opacity: 1; transition: none; }
+  .thumb .ordem { position: absolute; left: 6px; top: 6px; z-index: 3; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .mcorpo { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .mtopo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mtopo input.nome { flex: 1; min-width: 160px; font-weight: 600; border-color: transparent; background: transparent; padding: 6px 8px; margin-left: -8px; }
+  .mtopo input.nome:hover { border-color: var(--line); } .mtopo input.nome:focus { background: var(--surface); }
+  .estado-m { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .estado-m.agora { background: rgba(22,163,74,.12); color: #15803d; } .estado-m.fora { background: rgba(245,158,11,.15); color: #b45309; } .estado-m.desl { background: var(--surface-2); color: var(--ink-3); }
+  .mmeta { font-size: 12.5px; color: var(--ink-3); margin-top: -8px; }
+  .mctrl { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+  .mctrl .grp label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 7px 11px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg svg { width: 16px; height: 12px; }
+  .dur { display: flex; align-items: center; gap: 6px; } .dur input { width: 72px; padding: 7px 9px; } .dur span { font-size: 13px; color: var(--ink-3); }
+  .hor { display: flex; align-items: center; gap: 6px; } .hor input { width: 124px; padding: 6px 8px; } .hor span { color: var(--ink-3); font-size: 13px; }
+  .dias { display: inline-flex; gap: 4px; }
+  .dias button { width: 34px; height: 32px; border-radius: 8px; border: 1.5px solid var(--line); background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-3); cursor: pointer; }
+  .dias button.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .macoes { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+  .macoes .btn { padding: 8px; } .macoes .btn .ico { width: 17px; height: 17px; }
+  .vazioTv { text-align: center; padding: 40px 20px; color: var(--ink-3); }
+  .enviando { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--brand-soft); font-size: 14px; font-weight: 600; }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--brand); border-right-color: transparent; animation: girar .7s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (max-width: 760px) { .mrow { grid-template-columns: minmax(0, 1fr); } .pega { display: none; } .thumb { width: 100%; } .macoes { margin-left: 0; } }
+  /* Regras de chamada */
+  .modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .modo { position: relative; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; transition: .15s; }
+  .modo:hover { border-color: var(--ink-3); }
+  .modo.on { border-color: var(--brand); background: var(--brand-soft); }
+  .modo .e { font-size: 22px; } .modo b { display: block; margin: 8px 0 4px; font-size: 15px; } .modo span { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+  .modo.on::after { content: "✓"; position: absolute; right: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .pers { border: 1.5px solid var(--line); border-radius: 14px; padding: 16px; margin: 6px 0 12px; }
+  .pers h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; } .pers .ajuda { font-size: 12.5px; color: var(--ink-3); margin-bottom: 10px; }
+  .pers .bloco + .bloco { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .passo { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); margin-bottom: 8px; flex-wrap: wrap; }
+  .passo .num { width: 26px; height: 26px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--ink-2); flex: none; }
+  .passo select { width: auto; min-width: 150px; } .passo input { width: 70px; } .passo .x { margin-left: auto; display: flex; gap: 4px; }
+  .passo .ib { border: 0; background: var(--surface); color: var(--ink-2); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+  .passo .ib:disabled { opacity: .3; cursor: default; }
+  .fprim { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; margin: 0 6px 6px 0; }
+  .fprim.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .fprim .ord { font-size: 11px; font-weight: 800; background: var(--c); color: #fff; border-radius: 99px; padding: 1px 7px; }
+  .aviso-fora { font-size: 12.5px; color: var(--warn, #b45309); margin-top: 8px; }
+  .simul { margin-top: 10px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+  .simul-seq { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .simul-seq i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; background: var(--c); animation: pop .3s both; }
+  .simul-seq em { font-style: normal; font-size: 13px; color: var(--ink-2); margin-left: 6px; }
+  table.sem-peso .col-peso { display: none; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+  .fchip.on { border-color: var(--c); color: var(--ink); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .so-senhas-off .so-senhas, .e-cliente .so-fornecedor { display: none !important; }
+  .tvtab .on-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); opacity: .5; }
+  .tvtab .on-dot.on { background: #22c55e; opacity: 1; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+  .tvtab small { font-weight: 500; color: var(--ink-3); font-size: 12px; }
+  .tvresumo { margin-left: auto; align-self: center; font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  /* Ecrãs TV */
+  .tvtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tvtab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font: inherit; font-weight: 600; cursor: pointer; color: var(--ink-2); }
+  .tvtab.on { border-color: var(--brand); color: var(--ink); box-shadow: 0 0 0 4px var(--brand-soft); }
+  .tvprev { margin-bottom: 18px; position: sticky; top: 0; z-index: 5; padding: 14px; }
+  .tvprev .ecra { position: relative; width: 100%; max-width: 860px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 8px solid #111; background: #000; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .tvprev .ecra.vertical, .estudio .tvprev .ecra.vertical { aspect-ratio: 9 / 16; max-width: 340px; }
+  .tvprev iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .tvprev .barra-prev { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .tvprev code { font-size: 12px; background: var(--surface-2); padding: 7px 10px; border-radius: 8px; color: var(--ink-2); }
+  @media (max-height: 900px) { .tvprev .ecra { max-width: 620px; } }
+  .keditor, .estudio { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; margin-bottom: 18px; }
+  @media (max-width: 1100px) { .keditor, .estudio { grid-template-columns: minmax(0, 1fr); } }
+  .estudio .tvprev { position: sticky; top: 10px; margin-bottom: 0; } .estudio .tvprev .ecra { max-width: none; }
+  .estudio .tvform { grid-template-columns: minmax(0, 1fr); } .estudio .tvform .card { grid-column: auto !important; }
+  .estudio .tvform .modos { grid-template-columns: 1fr 1fr; } .estudio .layouts { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .estudio .layouts .lay { font-size: 11.5px; padding: 6px; } .estudio .tvform .card { padding: 16px 18px; } .estudio .tvform .card h3 { margin-bottom: 6px; }
+  .estudio .tvform .campo { padding: 9px 0; } .estudio .tvform .campo input:not([type=range]):not([type=checkbox]) { width: 170px !important; }
+  .estudio .ptabs button { font-size: 12.5px; white-space: nowrap; padding: 9px 3px; }
+  .ptabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+  .ptabs button { flex: 1; font: inherit; font-weight: 700; font-size: 14px; border: 0; background: none; padding: 9px; border-radius: 9px; cursor: pointer; color: var(--ink-2); }
+  .ptabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .estilos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .estilo { font: inherit; text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px; cursor: pointer; color: var(--ink); }
+  .estilo:hover { border-color: var(--brand); } .estilo b { display: block; font-size: 13px; margin-top: 6px; }
+  .estilo .mini { height: 70px; border-radius: 8px; padding: 8px 7px; display: flex; flex-direction: column; gap: 4px; justify-content: flex-end; background-size: cover; background-position: center; }
+  .estilo .mini i { display: block; height: 11px; border-radius: 4px; }
+  .kprev { padding: 14px; } .kbarra { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; } .kbarra .sp { flex: 1; }
+  .kprev .ecra { position: relative; width: 100%; max-width: 900px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 8px solid #111; background: #000; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .kprev .ecra.v { aspect-ratio: 9 / 16; max-width: min(430px, calc((100vh - 230px) * 9 / 16)); }
+  .kprev iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+  .kprev .ecra.v iframe { width: 1080px; height: 1920px; }
+  .kdica { font-size: 12.5px; text-align: center; margin-top: 10px; }
+  .kpainel { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 10px; }
+  .kpainel h3 { font-size: 14px; } .kpainel .campo { padding: 9px 0; } .kpainel textarea { width: 100%; min-height: 64px; resize: vertical; }
+  .camada { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+  .camada:hover { background: var(--surface-2); } .camada.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  .camada .ic { width: 22px; text-align: center; } .camada .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .camada button { border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--ink-2); padding: 2px 5px; border-radius: 6px; } .camada button:hover { background: var(--surface); }
+  .camada.oculto .nm, .camada.oculto .ic { opacity: .4; }
+  .kalin { display: flex; gap: 6px; }
+  .kfundos { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .kfundo { width: 120px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; text-align: center; }
+  .kfundo.on { border-color: var(--brand); background: var(--brand-soft); }
+  .kfundo i { display: block; height: 54px; border-radius: 8px; margin-bottom: 6px; background-size: cover; background-position: center; }
+  .kimg { display: flex; gap: 12px; align-items: center; margin: 4px 0 12px; flex-wrap: wrap; }
+  .kimg .mini { width: 72px; height: 110px; border-radius: 10px; background: var(--surface-2) center / cover; border: 1px solid var(--line); }
+  .kform textarea { width: 100%; min-height: 70px; resize: vertical; }
+  .tvform { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start; }
+  .tvform .card h3 { margin-bottom: 10px; }
+  .layouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .lay { font: inherit; text-align: center; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+  .lay.on { border-color: var(--brand); color: var(--ink); background: var(--brand-soft); }
+  .lay svg { width: 100%; height: auto; display: block; margin-bottom: 6px; border-radius: 5px; }
+  .campo { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .campo:last-child { border-bottom: 0; }
+  .campo > div:first-child b { display: block; font-size: 14.5px; } .campo > div:first-child span { font-size: 12.5px; color: var(--ink-3); }
+  .campo input[type=range] { width: 160px; accent-color: var(--brand); padding: 0; border: 0; box-shadow: none; }
+  .campo .val { font-weight: 700; min-width: 44px; text-align: right; font-size: 14px; }
+  .campo.sub { padding-left: 18px; }
+  .cont-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .cont-item { position: relative; border-radius: 9px; overflow: hidden; aspect-ratio: 4 / 3; cursor: pointer; border: 3px solid transparent; background: #05070c; }
+  .cont-item .slide { opacity: 1; transition: none; }
+  .cont-item.on { border-color: var(--brand); } .cont-item:not(.on) .slide { opacity: .35; filter: grayscale(1); }
+  .cont-item .ck { position: absolute; z-index: 3; right: 5px; top: 5px; width: 20px; height: 20px; border-radius: 6px; background: rgba(0,0,0,.5); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .cont-item.on .ck { background: var(--brand); }
+  .criarWg { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+  .criarWg > div:first-child { flex: 1; min-width: 240px; }
+  .wgTipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wgTipos button { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink); }
+  .wgTipos button:hover { border-color: var(--brand); background: var(--brand-soft); }
+  #wgModal { position: fixed; inset: 0; z-index: 90; background: rgba(15,20,32,.55); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #wgModal.on { display: flex; }
+  .wgCaixa { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-lg); width: min(1100px, 100%); max-height: calc(100vh - 40px); display: flex; overflow: hidden; }
+  .wgForm { flex: 1; padding: 24px; overflow: auto; min-width: 0; }
+  .wgPrev { width: 44%; background: var(--surface-2); padding: 24px; display: flex; flex-direction: column; justify-content: center; }
+  @media (max-width: 860px) { .wgCaixa { flex-direction: column; overflow: auto; } .wgPrev { width: auto; } .wgForm { overflow: visible; } }
+  .wgEcra { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #000; border: 6px solid #111; }
+  .wgEcra .slide { opacity: 1; transition: none; }
+  .wgF { margin-bottom: 12px; } .wgF2 { display: flex; gap: 10px; } .wgF2 > * { flex: 1; }
+  .wgLinha { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; } .wgLinha input { padding: 7px 9px; }
+  .wgBts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; position: sticky; bottom: -24px; background: var(--surface); padding: 12px 0; }
+  /* Pré-visualização TV */
+  #prev { position: fixed; inset: 0; z-index: 100; background: rgba(5,7,12,.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; padding: 20px; }
+  #prev.on { display: flex; }
+  .tvmoldura { width: min(1100px, 94vw); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 10px solid #111; box-shadow: 0 30px 90px rgba(0,0,0,.6); display: grid; grid-template-columns: 1fr 36%; grid-template-rows: 1fr 15%; background: #05070c; color: #fff; }
+  .tvmoldura .z { position: relative; overflow: hidden; background: #07090f; }
+  .tvmoldura .z .vazio { position: absolute; inset: 0; display: grid; place-items: center; color: #6f7a8f; font-size: 14px; }
+  .tvmoldura .lad { background: #0b0f18; display: flex; flex-direction: column; }
+  .tvmoldura .lad .a { background: var(--brand); padding: 6% 7%; } .tvmoldura .lad .a small { font-size: 10px; letter-spacing: .14em; font-weight: 700; opacity: .85; } .tvmoldura .lad .a b { display: block; font-size: clamp(28px, 6vw, 70px); font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+  .tvmoldura .lad .r { flex: 1; background: repeating-linear-gradient(#0b0f18 0 22%, #121826 22% 23%); }
+  .tvmoldura .bs { grid-column: 1 / -1; background: #0b0f18; border-top: 1px solid #1a2030; }
+  #prev .leg { color: #b4bccb; font-size: 14px; display: flex; gap: 14px; align-items: center; }
+
+  .instal { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .instal .card { text-align: center; }
+  .instal img { width: 150px; height: 150px; margin: 10px auto; display: block; border-radius: 10px; }
+  .instal code { display: block; font-size: 11.5px; word-break: break-all; color: var(--ink-2); background: var(--surface-2); padding: 8px; border-radius: 8px; margin: 8px 0 12px; }
+  .lojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .lojaCard { position: relative; overflow: hidden; }
+  .lojaCard .faixa { position: absolute; left: 0; right: 0; top: 0; height: 5px; }
+  .sino { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; font-size: 14px; font-weight: 600; color: #c9d1de; background: #151b28; border: 0; border-radius: 10px; padding: 9px 12px; margin: -8px 0 14px; cursor: pointer; }
+  .sino:hover { color: #fff; } .sino .n { margin-left: auto; background: #ef4444; color: #fff; font-size: 11.5px; font-weight: 800; border-radius: 99px; padding: 1px 7px; }
+  @media (max-width: 900px) { .sino { width: auto; margin: 0; } .sino .t { display: none; } }
+  #pAlertas { position: fixed; left: 250px; top: 120px; width: min(420px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; z-index: 60; display: none; box-shadow: var(--shadow-lg); }
+  #pAlertas.on { display: block; } @media (max-width: 900px) { #pAlertas { left: 16px; top: 70px; } }
+  .al { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .al:last-child { border: 0; }
+  .al .ic { font-size: 18px; } .al small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; } .al.novo { font-weight: 600; }
+  .faixa-topo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; font-size: 14.5px; font-weight: 600; }
+  .faixa-topo.teste { background: rgba(139,92,246,.12); color: #6d28d9; } .faixa-topo.fechado { background: rgba(100,116,139,.14); color: var(--ink-2); }
+  .faixa-topo.urgente { background: rgba(239,68,68,.12); color: #b91c1c; } .faixa-topo .sp { flex: 1; }
+  .rapido { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 18px; } @media (max-width: 1000px) { .rapido { grid-template-columns: 1fr; } }
+  .urg-row { display: flex; gap: 8px; flex-wrap: wrap; } .urg-row input { flex: 1; min-width: 200px; } .urg-row select { width: auto; }
+  .fsw { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .fsw:last-child { border: 0; }
+  .fsw .nm { flex: 1; font-weight: 600; } .fsw .mot { font-size: 12px; color: var(--ink-3); }
+  .hor { display: grid; grid-template-columns: 110px 60px 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .hor:last-child { border: 0; } .hor .hh { display: flex; gap: 6px; align-items: center; } .hor input[type=time] { width: 110px; }
+  .ver { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .ver:last-child { border: 0; } .ver .tx { flex: 1; }
+  .ver small, .aud small { color: var(--ink-3); font-size: 12px; display: block; }
+  .cmp td b { font-size: 15px; } .cmp .melhor { color: #15803d; font-weight: 800; } .cmp .pior { color: #b91c1c; font-weight: 800; }
+  .vozgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 8px 0 16px; }
+  .vclip { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; border: 1.5px solid transparent; }
+  .vclip.ok { background: rgba(22,163,74,.08); } .vclip.rec { border-color: #ef4444; background: rgba(239,68,68,.08); }
+  .vclip .w { flex: 1; font-weight: 600; min-width: 0; line-height: 1.25; } .vclip .w small { color: var(--ink-3); font-weight: 500; }
+  .vclip button, .vclip label { border: 0; background: var(--surface); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 13px; display: grid; place-items: center; flex: none; }
+  .vclip .bRec { color: #ef4444; } .vclip.rec .bRec { background: #ef4444; color: #fff; }
+  .vprog { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 6px 0 4px; } .vprog i { display: block; height: 100%; background: #16a34a; }
+  .mfundo { position: fixed; inset: 0; background: rgba(15,20,32,.5); display: none; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+  .mfundo.on { display: flex; } .mcaixa { width: min(560px, 100%); max-height: 92vh; overflow: auto; box-shadow: var(--shadow-lg); }
+  .mcaixa .bts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .chkl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 6px 0 14px; } .chkl label { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  .chkl input { width: 17px; height: 17px; accent-color: var(--brand); }
+  .lojaCard h4 { font-size: 17px; margin-top: 6px; } .lojaCard .links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+</style>
+<link rel="stylesheet" href="/painel.css">
+<script src="/painel.js"></script>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="logo-vez"><i>V</i>vez</div>
+    <div class="lojaSel"><div class="av" id="lojaAv"></div><select id="lojaSel"></select></div>
+    <button class="atalho-k" type="button" onclick="vezPaleta.abrir()">🔍 Procurar…<kbd>Ctrl K</kbd></button>
+    <button class="sino" id="bSino" title="Alertas">🔔<span class="t">Alertas</span><span class="n" id="nAlertas" hidden></span></button>
+    <div id="menu"></div>
+    <div class="rod" id="euBox"></div>
+  </nav>
+  <main>
+    <div id="faixas"></div>
+    <div class="card" id="pAlertas"><h3>🔔 Alertas <span class="sp"></span><button class="btn ghost sm" id="bNotif">Notificações neste computador</button></h3><div id="lAlertas"></div></div>
+    <!-- PAINEL -->
+    <section class="tab" id="t-painel">
+      <div class="cab"><div><h1 id="ola">Olá 👋</h1><p id="olaSub"></p></div><div class="sp"></div><span class="pill" id="aoVivo">● ao vivo</span></div>
+      <div class="kpis" id="pKpis"></div>
+      <div class="rapido so-senhas">
+        <div class="card"><h3>📢 Mensagem urgente nos ecrãs</h3>
+          <p class="muted" style="font-size:13px;margin:-6px 0 10px">Aparece de imediato em todas as TVs e no kiosk desta loja.</p>
+          <div class="urg-row"><input id="uTexto" maxlength="200" placeholder="ex.: Pagamentos com cartão temporariamente indisponíveis">
+            <select id="uTipo"><option value="alerta">🔴 Alerta</option><option value="info">🔵 Informação</option></select>
+            <select id="uMin"><option value="15">15 min</option><option value="60" selected>1 hora</option><option value="240">4 horas</option><option value="0">Até remover</option></select>
+            <button class="btn" id="bUrg">Mostrar</button></div>
+          <div id="uAtual" style="margin-top:10px"></div></div>
+        <div class="card"><h3>🎫 Filas no kiosk</h3><div id="pServ"></div></div>
+      </div>
+      <h3>Balcões agora</h3>
+      <div class="balcoes" id="pBalc"></div>
+      <div class="g2">
+        <div class="card"><h3>Afluência hoje vs. previsão <span class="sp"></span><span class="legenda"><span><i style="background:var(--brand)"></i>Hoje</span><span><i style="background:repeating-linear-gradient(-45deg,#ddd,#ddd 2px,#bbb 2px,#bbb 4px)"></i>Previsto</span></span></h3>
+          <div class="chart" id="prevChart"></div><div class="eixo" id="prevEixo"></div></div>
+        <div class="card"><h3>Sugestões inteligentes <span class="ia">IA</span></h3><div class="sugs" id="sugs"></div></div>
+      </div>
+      <div class="card"><h3>Filas</h3><div class="tbl-wrap"><table><thead><tr><th>Fila</th><th>Em espera</th><th>Última chamada</th><th>Espera estimada</th></tr></thead><tbody id="pFilas"></tbody></table></div></div>
+    </section>
+
+    <!-- ESTATÍSTICAS -->
+    <section class="tab" id="t-estat">
+      <div class="cab"><div><h1>Estatísticas</h1><p>Desempenho do atendimento e satisfação dos clientes</p></div><div class="sp"></div>
+        <select id="periodo" style="width:auto"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
+        <a class="btn ghost sm" id="bCsv">⬇ Excel</a><a class="btn ghost sm" id="bRel" target="_blank">📄 Relatório / PDF</a></div>
+      <div class="kpis" id="eKpis"></div>
+      <div class="card" style="margin-bottom:18px"><h3>📧 Resumo semanal por email</h3>
+        <div class="form" style="grid-template-columns:2fr auto auto auto;align-items:end">
+          <div><label class="lbl">Enviar para (separe vários com vírgulas)</label><input id="rEmail" placeholder="gerente@loja.pt"></div>
+          <label class="linha-sw" style="border:0;padding:0;gap:10px"><span style="font-size:14px">Todas as segundas às 8h</span><label class="switch"><input type="checkbox" id="rSemanal"><span></span></label></label>
+          <button class="btn ghost sm" id="bRelGuardar">Guardar</button><button class="btn line sm" id="bRelEnviar">Enviar agora</button></div>
+        <p class="muted" style="font-size:12.5px;margin-top:8px">Atendimentos, tempos de espera, horas de pico, satisfação e comentários da semana, com comparação com a semana anterior.</p></div>
+      <div class="card" style="margin-bottom:18px"><h3>Senhas por hora</h3><div class="chart" id="eChart"></div><div class="eixo" id="eEixo"></div></div>
+      <div class="g2b">
+        <div class="card"><h3>Satisfação dos clientes</h3><div class="sat" id="eSat"></div></div>
+        <div class="card"><h3>Últimos comentários</h3><div class="coments" id="eComent"></div></div>
+      </div>
+      <div class="g2b">
+        <div class="card"><h3>Por fila</h3><div class="tbl-wrap"><table><thead><tr><th>Fila</th><th>Senhas</th><th>Espera média</th><th>Atend. médio</th></tr></thead><tbody id="eFilas"></tbody></table></div></div>
+        <div class="card"><h3>Por balcão</h3><div class="tbl-wrap"><table><thead><tr><th>Balcão</th><th>Atendidas</th><th>Atend. médio</th><th>Satisfação</th></tr></thead><tbody id="eBalc"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- SENHAS -->
+    <section class="tab" id="t-senhas">
+      <div class="cab"><div><h1>Senhas de hoje</h1><p id="sResumo"></p></div><div class="sp"></div><button class="btn err sm" id="bReset">Recomeçar numeração</button></div>
+      <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Senha</th><th>Estado</th><th>Canal</th><th>Tirada</th><th>Espera</th><th>Atendimento</th><th>Balcão</th><th>Nota</th></tr></thead><tbody id="sLista"></tbody></table></div></div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="tab" id="t-atendimento">
+      <div class="cab"><div><h1>Filas e atendimento</h1><p>Serviços que o cliente escolhe no kiosk, balcões, ordem de chamada e o que o cliente vê</p></div></div>
+      <div class="card so-senhas" style="margin-bottom:18px"><h3>Filas <span class="sp"></span><button class="btn ghost sm" id="bAddFila">+ Nova fila</button></h3>
+        <div class="tbl-wrap"><table id="tFilas"><thead><tr><th>Nome</th><th>Descrição (kiosk)</th><th>Prefixo</th><th>Cor</th><th class="col-peso" title="Quantas senhas desta fila são chamadas em cada volta">Peso</th><th>Prioritária</th><th title="Horas em que se pode tirar senha desta fila (vazio = sempre)">Horário</th><th title="Máximo de senhas por dia (0 = sem limite)">Limite/dia</th><th>Ativa</th><th></th></tr></thead><tbody id="cFilas"></tbody></table></div></div>
+      <div style="height:18px"></div>
+      <div class="card so-senhas"><h3>Balcões <span class="sp"></span><label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer" title="Os funcionários não conseguem mudar as filas no tablet"><label class="switch"><input type="checkbox" id="cFilasFixas"><span></span></label> 🔒 Só o gerente muda as filas de cada balcão</label><button class="btn ghost sm" id="bAddBalc">+ Novo balcão</button></h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Nome (aparece na TV e é dito por voz)</th><th>Filas que atende <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(nenhuma marcada = todas)</span></th><th title="Mostra no tablet o painel Mesa livre e a Sala (só para filas de Mesas)">🍽️ Gere mesas</th><th></th></tr></thead><tbody id="cBalc"></tbody></table></div></div>
+      <div style="height:18px"></div>
+      <div class="card so-senhas" style="margin-bottom:18px"><h3>Regras de chamada</h3>
+        <p class="muted" style="font-size:13.5px;margin:-4px 0 14px">Define a ordem com que o botão <b>Chamar seguinte</b> escolhe a próxima senha. O tempo estimado no kiosk e no telemóvel acompanha a regra escolhida.</p>
+        <div class="modos" id="cModos"></div>
+        <div class="pers" id="cPers"></div>
+        <div class="campo"><div><b>Tempo máximo de espera</b><span>Quem esperar mais do que isto é chamado a seguir, seja qual for a regra (0 = desligado)</span></div><div class="dur"><input type="number" id="cMaxEspera" min="0" max="240" style="width:80px"><span>min</span></div></div>
+        <div class="campo"><div><b>Escolher no tablet quem chamar</b><span>O balcão tem botões "Chamar próxima" para cada fila e pode tocar numa senha da lista para a chamar. O botão "Chamar seguinte" continua a seguir a regra.</span></div><label class="switch"><input type="checkbox" id="cEscolha"><span></span></label></div>
+        <div class="simul"><label class="lbl" id="simulTit">Simulação</label><div class="simul-seq" id="cSimul"></div></div>
+      </div>
+      <div class="g2b">
+        <div class="card so-senhas"><h3>Experiência do cliente</h3>
+          <div class="linha-sw"><div><b>Mostrar o balcão ao cliente</b><span>No telemóvel aparece "Dirija-se ao Balcão 2" (desligado: só "Dirija-se ao balcão"). Nas TVs configura-se em Ecrãs TV.</span></div><label class="switch"><input type="checkbox" id="cBalcCli"><span></span></label></div>
+          <div class="linha-sw"><div><b>Senha pelo telemóvel</b><span>QR code na TV e na montra para tirar senha sem tocar no kiosk</span></div><label class="switch"><input type="checkbox" id="cRemota"><span></span></label></div>
+          <div class="linha-sw"><div><b>Kiosk: mostrar pessoas em espera</b><span>"3 à sua frente" nos botões do kiosk, no ecrã da senha e no talão</span></div><label class="switch"><input type="checkbox" id="cKEspera"><span></span></label></div>
+          <div class="linha-sw"><div><b>Kiosk: mostrar tempo estimado</b><span>"~8 min" nos botões do kiosk, no ecrã da senha e no talão</span></div><label class="switch"><input type="checkbox" id="cKTempo"><span></span></label></div>
+          <div class="linha-sw"><div><b>Talão em papel</b><span>O talão inclui sempre o QR para acompanhar no telemóvel</span></div>
+            <select id="cTalao" style="width:auto"><option value="pedir">Só se o cliente pedir 🌱</option><option value="auto">Imprimir sempre</option><option value="nao">Nunca (só digital)</option></select></div>
+        </div>
+        <div></div>
+      </div>
+      <div class="card so-senhas" style="margin-bottom:18px"><h3>📲 Avisos por SMS / WhatsApp <span class="sp"></span><span class="pill" id="avUso"></span></h3>
+        <div id="avBloq" class="muted" style="font-size:14px"></div>
+        <div id="avConf">
+          <div class="campo"><div><b>Avisos ativos</b><span>O cliente deixa o número no kiosk ou no telemóvel e recebe: confirmação, "está quase" e "é a sua vez"</span></div><label class="switch"><input type="checkbox" id="avAtivo"><span></span></label></div>
+          <div class="campo"><div><b>Canais</b></div><div class="fchips" id="avCanaisCfg"></div></div>
+          <div class="campo"><div><b>Avisar quando faltarem</b><span>Pessoas à frente</span></div><div class="dur"><input type="number" min="1" max="10" id="avQuando" style="width:80px"><span>pessoas</span></div></div>
+          <div class="campo"><div><b>Número de WhatsApp da loja</b><span>Mostra o botão "Tirar senha pelo WhatsApp" (o cliente só tem de enviar a mensagem já escrita)</span></div><input id="avNum" placeholder="+351 9xx xxx xxx" style="width:200px"></div>
+          <div class="form" style="margin-top:12px">
+            <div><label class="lbl">Mensagem de confirmação</label><textarea id="avT1" rows="3"></textarea></div>
+            <div><label class="lbl">Mensagem "está quase"</label><textarea id="avT2" rows="3"></textarea></div>
+            <div><label class="lbl">Mensagem "é a sua vez"</label><textarea id="avT3" rows="3"></textarea></div>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin-top:6px">Pode usar: {loja} {senha} {faltam} {minutos} {balcao} {fila} {link}</p>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" id="avGuardar">Guardar avisos</button><button class="btn ghost sm" id="avVer">Ver últimas mensagens</button></div>
+          <div id="avLista" style="margin-top:12px"></div>
+        </div>
+      </div>
+      <div class="salvar"><button class="btn bGuardarCfg">Guardar alterações</button></div>
+    </section>
+
+    <section class="tab" id="t-horario">
+      <div class="cab"><div><h1>Horário e alertas</h1><p>Quando a loja abre e fecha, e quando o gerente deve ser avisado</p></div></div>
+      <div class="g2b" style="margin-bottom:18px">
+        <div class="card"><h3>🕐 Horário de funcionamento <span class="sp"></span><label class="switch" title="Usar horário"><input type="checkbox" id="hAtivo"><span></span></label></h3>
+          <div id="hDias"></div>
+          <div class="campo" style="margin-top:8px"><div><b>Fora de horas, as TVs</b></div><select id="hForaTv" style="width:auto"><option value="conteudos">Passam só conteúdos</option><option value="desligar">Ficam em ecrã preto</option><option value="normal">Continuam iguais</option></select></div>
+          <div><label class="lbl">Mensagem no kiosk quando está fechado</label><input id="hMsg" maxlength="160"></div>
+          <p class="muted" style="font-size:12.5px;margin-top:8px">Fora de horas o kiosk mostra "Fechado" com a hora de abertura, e não se tiram senhas no telemóvel. Cada fila pode ter um horário próprio e um limite de senhas por dia (tabela Filas).</p></div>
+        <div class="card"><h3>🔔 Alertas</h3>
+          <div class="campo"><div><b>Espera acima de</b><span>Alguém à espera há mais de X min (0 = desligado)</span></div><div class="dur"><input type="number" id="aEspera" min="0" max="240" style="width:80px"><span>min</span></div></div>
+          <div class="campo"><div><b>Fila com mais de</b><span>Pessoas à espera numa fila (0 = desligado)</span></div><div class="dur"><input type="number" id="aFila" min="0" max="500" style="width:80px"><span>pessoas</span></div></div>
+          <div class="campo"><div><b>TV ou kiosk desligado</b><span>Durante o horário de abertura</span></div><label class="switch"><input type="checkbox" id="aEcras"><span></span></label></div>
+          <div class="campo"><div><b>Avisar também por</b><span id="aCanalNota">SMS/WhatsApp precisa do extra de avisos ativo</span></div><select id="aCanal" style="width:auto"><option value="nenhum">Só no backoffice</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></div>
+          <div class="form" style="grid-template-columns:1fr 1fr"><div><label class="lbl">Telemóvel do gerente</label><input id="aTel" placeholder="912 345 678"></div><div><label class="lbl">Email (opcional)</label><input id="aEmail" placeholder="gerente@loja.pt"></div></div>
+        </div>
+      </div>
+      <div class="salvar"><button class="btn bGuardarCfg">Guardar alterações</button></div>
+    </section>
+
+    <section class="tab" id="t-marca">
+      <div class="cab"><div><h1>Marca</h1><p>Nome, cor e logótipo: aplicam-se ao kiosk, às TVs, ao tablet e ao telemóvel do cliente</p></div></div>
+      <div class="g2b">
+        <div class="card"><h3>Marca</h3>
+          <div class="form">
+            <div><label class="lbl">Nome da loja</label><input id="cNome"></div>
+            <div><label class="lbl">Setor</label><select id="cSetor"><option value="restauracao">Restauração</option><option value="farmacia">Farmácia</option><option value="automovel">Stand automóvel</option><option value="servicos">Serviços</option><option value="saude">Clínica / Saúde</option><option value="outro">Outro</option></select></div>
+          </div>
+          <div style="margin-top:14px"><label class="lbl">Cor da marca</label><div style="display:flex;gap:10px;align-items:center"><input type="color" id="cCor" style="width:60px"><div class="cores" id="cCores" style="margin:0"></div></div></div>
+          <div style="margin-top:14px"><label class="lbl">Logótipo</label><div class="logoBox"><div class="prev" id="cLogoPrev">sem logo</div><label class="btn ghost sm" for="cLogo">Carregar</label><input type="file" id="cLogo" accept="image/*" hidden><button class="btn line sm" id="cLogoDel">Remover</button></div></div>
+          <div style="margin-top:14px"><label class="lbl">Mensagem nas TVs (rodapé)</label><input id="cMsg"></div>
+        </div>
+        <div class="card"><h3>✨ Onde se aplica</h3><p class="muted" style="font-size:14px;line-height:1.6">A <b>cor da marca</b> pinta os botões e destaques do kiosk, o painel de senhas das TVs, o tablet do balcão e a página do telemóvel. O <b>logótipo</b> aparece no kiosk (posição e tamanho em <a href="#kdesign">Aparência → Kiosk</a>), nas TVs e no talão.<br><br>Para usar a mesma marca noutra loja: <a href="#lojas">Lojas → Copiar configurações</a>.</p></div>
+      </div>
+      <div class="salvar"><button class="btn bGuardarCfg">Guardar alterações</button></div>
+    </section>
+
+    <!-- DESIGN DO KIOSK -->
+    <section class="tab" id="t-kdesign">
+      <div class="cab"><div><h1>Kiosk</h1><p>Escolha um estilo e ajuste à sua medida. Clique em qualquer elemento do ecrã para o mover, aumentar ou mudar. Grava sozinho.</p></div><div class="sp"></div>
+        <span class="guardado" id="kGuardado"></span>
+        <div class="seg" id="kOri"><button data-ori="v" class="on">▯ Vertical</button><button data-ori="h">▭ Horizontal</button></div></div>
+      <div class="keditor">
+        <div class="card kprev"><div class="kbarra"><button class="btn ghost sm" id="kAddTexto">+ Texto</button><button class="btn ghost sm" id="kAddImg">+ Imagem</button>
+            <input type="file" id="kAddImgF" accept="image/*" hidden><span class="sp"></span><button class="btn line sm" id="kRepor">Repor disposição</button><a class="btn sm" id="kAbrir" target="_blank">Abrir o kiosk</a></div>
+          <div class="ecra" id="kEcra"><iframe id="kFrame" title="Editor do kiosk"></iframe></div>
+          <p class="muted kdica">Arraste os elementos para os mover · puxe os cantos para mudar o tamanho · setas do teclado para acertos finos</p></div>
+        <div class="kpainel">
+          <div class="ptabs" id="kPtabs"><button data-kp="estilo" class="on">🎨 Estilo</button><button data-kp="elementos">🧩 Elementos</button></div>
+          <div id="kpEstilo" style="display:flex;flex-direction:column;gap:14px"><div class="card" id="kEstilos"></div><div id="kForm" style="display:flex;flex-direction:column;gap:14px"></div></div>
+          <div id="kpElem" style="display:none;flex-direction:column;gap:14px"><div class="card" id="kSel"></div><div class="card" id="kCamadas"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECRÃS TV -->
+    <section class="tab" id="t-ecras">
+      <div class="cab"><div><h1>TVs</h1><p>Uma configuração por TV. À esquerda vê a TV como fica; as alterações aparecem nas TVs de imediato.</p></div><div class="sp"></div>
+        <span class="guardado" id="tvGuardado"></span><button class="btn ghost sm" id="bNovaTv">+ Nova TV</button></div>
+      <div class="tvtabs" id="tvTabs"></div>
+      <div class="estudio">
+        <div class="card tvprev"><div class="ecra" id="tvEcra"><iframe id="tvFrame" title="Pré-visualização"></iframe></div>
+          <div class="barra-prev"><button class="btn ghost sm" id="bTestar"></button><a class="btn sm" id="bAbrirEsta" target="_blank"></a></div>
+          <p class="muted kdica" id="tvUrl"></p></div>
+        <div class="tvform" id="tvForm"></div>
+      </div>
+
+    </section>
+
+    <!-- TV -->
+    <section class="tab" id="t-tv">
+      <div class="cab"><div><h1>Conteúdos TV</h1><p>Imagens e vídeos que rodam nas TVs da loja</p></div><div class="sp"></div>
+        <span class="guardado" id="guardado"></span>
+        <button class="btn ghost sm" id="bPrev"></button><a class="btn sm" id="bAbrirTv" target="_blank"></a></div>
+      <div class="card infoTv"><div class="ic" id="infoIc"></div>
+        <p><b style="color:var(--ink)" id="tamIdeal">Tamanho ideal</b> As imagens esticam para ocupar a zona toda, sem barras pretas. Faça-as com este tamanho e ficam perfeitas. Pode mudar o ajuste em TVs → Conteúdos.</p>
+        <div class="nums"><div><b id="nTot">0</b><span>conteúdos</span></div><div><b id="nAgora">0</b><span>a passar agora</span></div><div><b id="nCiclo">0s</b><span>duração do ciclo</span></div></div></div>
+      <div class="card criarWg"><div><b>✨ Conteúdos que se atualizam sozinhos</b><p class="muted" style="font-size:13.5px;margin-top:4px">Meteorologia, notícias, menu do dia, promoções, contagem decrescente, redes sociais e horário, sem fazer imagens.</p></div>
+        <div class="wgTipos" id="wgTipos"></div></div>
+      <div class="card" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>📡 Emissão em direto</b><p class="muted" style="font-size:13.5px;margin-top:4px">Um canal ou transmissão em direto (endereço .m3u8 ou de vídeo) a passar na TV, sozinho ou a rodar com os outros conteúdos.</p></div><button class="btn ghost" id="bDireto">+ Emissão em direto</button></div>
+      <label class="drop" id="drop" for="upload"><span id="dropIc"></span><div><b style="color:var(--ink)">Arraste imagens ou vídeos para aqui</b><br><span>ou clique para escolher · JPG, PNG, WebP, GIF, MP4 · vídeos até 30 MB</span></div></label>
+      <input type="file" id="upload" accept="image/*,video/mp4,video/webm" multiple hidden>
+      <div id="enviando"></div>
+      <div class="mlist" id="tMedias"></div>
+    </section>
+
+    <!-- INSTALAÇÃO -->
+    <section class="tab" id="t-instal">
+      <div class="cab"><div><h1>Equipamentos</h1><p>Como instalar cada equipamento da loja como uma app: ecrã inteiro, ícone próprio e sem barra do browser.</p></div></div>
+      <div class="instal" id="iLista"></div>
+      <div class="card" style="margin-top:18px"><h3>💡 Tablets e TVs Android ligados por IP da loja (http://…)</h3>
+        <p class="muted" style="font-size:13.5px;line-height:1.6">O Chrome só instala como app em endereços seguros. Na rede da loja, faça isto uma vez em cada aparelho Android:<br>
+        <b>1.</b> No Chrome, abra <code style="display:inline;padding:2px 6px">chrome://flags</code> e procure <b>Insecure origins treated as secure</b>.
+        <b>2.</b> Escreva o endereço do servidor (<span id="iBase"></span>), escolha <b>Enabled</b> e carregue em <b>Relaunch</b>.
+        <b>3.</b> Abra o endereço do ecrã (QR acima) → menu ⋮ → <b>Instalar app</b>.<br>
+        Com o servidor central em HTTPS (ex.: vez.suaempresa.pt) não é preciso nada disto.</p></div>
+    </section>
+
+    <!-- LOJAS -->
+    <section class="tab" id="t-equipa">
+      <div class="cab"><div><h1>Equipa e histórico</h1><p>Quem tem acesso a esta loja, o que foi alterado e por quem, e versões anteriores para desfazer</p></div></div>
+      <div class="card" style="margin-bottom:18px"><h3>👥 Utilizadores desta loja</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Utilizador</th><th>Perfil</th><th>Último acesso</th><th></th></tr></thead><tbody id="qUsers"></tbody></table></div>
+        <h3 style="margin-top:18px">Novo utilizador</h3>
+        <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end">
+          <div><label class="lbl">Nome</label><input id="qNome" placeholder="ex.: Ana (balcão)"></div>
+          <div><label class="lbl">Utilizador (login)</label><input id="qUser" autocomplete="off" placeholder="ex.: ana.brasido"></div>
+          <div><label class="lbl">Palavra-passe</label><input id="qPass" autocomplete="new-password"></div>
+          <div><label class="lbl">Perfil</label><select id="qPapel"><option value="funcionario">Funcionário (só o balcão)</option><option value="cliente">Gerente (tudo desta loja)</option></select></div>
+          <button class="btn" id="bQCriar">Criar</button></div>
+        <p class="muted" style="font-size:12.5px;margin-top:8px">O funcionário entra diretamente no tablet do balcão e não vê o backoffice.</p></div>
+      <div class="g2b">
+        <div class="card"><h3>↩️ Versões anteriores <span class="sp"></span><span class="muted" style="font-size:12px;font-weight:500">últimas 40</span></h3><div id="qVersoes"></div></div>
+        <div class="card"><h3>📝 Registo de alterações</h3><div class="tbl-wrap" style="max-height:520px;overflow:auto"><table class="aud"><tbody id="qAud"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section class="tab" id="t-lojas">
+      <div class="cab"><div><h1 id="lTit">Clientes</h1><p id="lSub">Todas as lojas geridas nesta instalação</p></div><div class="sp"></div>
+        <select id="lDias" style="width:auto"><option value="1">Hoje</option><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div>
+      <div class="card" style="margin-bottom:18px"><h3>🏪 Várias lojas iguais</h3>
+        <p class="muted" style="font-size:13.5px;margin:-4px 0 12px">Abrir uma loja nova igual a esta, ou passar a marca, o kiosk, as TVs, os conteúdos, as filas ou o horário desta loja para as outras.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="bDuplicar">⧉ Duplicar esta loja</button><button class="btn ghost" id="bCopiar">⇉ Copiar configurações para outras lojas</button></div></div>
+      <div class="card" id="lCmpCard" style="margin-bottom:18px"><h3>📊 Comparar lojas</h3><div class="tbl-wrap"><table class="cmp"><thead><tr><th>Loja</th><th>Agora</th><th>Atendidos</th><th>vs. anterior</th><th>Espera média</th><th>Espera máx.</th><th>Atendimento</th><th>Satisfação</th><th>Ausências</th><th>Ecrãs</th></tr></thead><tbody id="lCmp"></tbody></table></div></div>
+      <div class="lojas" id="lLista"></div>
+      <div class="card" id="lNovaCard"><h3>Nova loja</h3>
+        <div class="form"><div><label class="lbl">Identificador (sem espaços)</label><input id="nId" placeholder="ex.: clinica-sorriso"></div><div><label class="lbl">Nome</label><input id="nNome" placeholder="ex.: Clínica Sorriso"></div>
+          <div><label class="lbl">Setor</label><select id="nSetor"><option value="restauracao">Restauração</option><option value="farmacia">Farmácia</option><option value="automovel">Stand automóvel</option><option value="servicos">Serviços</option><option value="saude">Clínica / Saúde</option><option value="outro">Outro</option></select></div>
+          <div><label class="lbl">Cor da marca</label><input type="color" id="nCor" value="#4c8dff"></div></div>
+        <button class="btn" id="bNova" style="margin-top:16px">Criar loja</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="mLoja" class="mfundo"><div class="card mcaixa" id="mLojaC"></div></div>
+<div id="wgModal"><div class="wgCaixa"><div class="wgForm"><h3 id="wgTit"></h3><div id="wgCampos"></div>
+  <div class="wgBts"><button class="btn ghost" id="wgCancel">Cancelar</button><button class="btn" id="wgOk">Guardar e enviar para as TVs</button></div></div>
+  <div class="wgPrev"><div class="muted" style="font-size:12px;margin-bottom:8px">Pré-visualização</div><div class="wgEcra" id="wgEcra"></div><p class="muted" id="wgNotaPrev" style="font-size:12px;margin-top:8px"></p></div></div></div>
+<div id="prev"><div class="tvmoldura"><div class="z" id="prevZ"><div class="vazio" id="prevVazio">Sem conteúdos a passar agora: a TV mostra o nome da loja</div></div>
+  <div class="lad"><div class="a"><small>A ATENDER</small><b id="prevA">A012</b></div><div class="r"></div></div><div class="bs"></div></div>
+  <div class="leg"><span>Pré-visualização com os horários de agora</span><button class="btn ghost sm" id="prevSeg">Seguinte ›</button><button class="btn sm" id="prevFechar">Fechar</button></div></div>
+
+<script src="/vez.js"></script>
+<script>
+  // ---------- Sessão e acesso
+  let EU = null, LOJAS_EU = [];
+  (async () => {
+    const r = await fetch('/api/eu');
+    if (!r.ok) return location.replace('/login?voltar=' + encodeURIComponent(location.pathname + location.search + location.hash));
+    EU = await r.json();
+    if (EU.papel === 'funcionario') return location.replace(`/balcao?loja=${encodeURIComponent(EU.lojas.includes(LOJA) ? LOJA : EU.lojas[0] || '')}`);
+    const lojas = await (await fetch('/api/lojas')).json();
+    LOJAS_EU = lojas;
+    if (!lojas.some(l => l.id === LOJA)) {
+      if (lojas.length) return location.replace(`/admin?loja=${encodeURIComponent(lojas[0].id)}${location.hash}`);
+      document.querySelector('main').innerHTML = '<div class="card" style="margin-top:40px">Ainda não tem nenhuma loja associada. Contacte o seu fornecedor.</div>'; return;
+    }
+    const forn = EU.papel === 'fornecedor';
+    $('euBox').innerHTML = `<b>${esc(EU.nome)}</b>${forn ? 'Fornecedor' : 'Gerente'}<br><a id="aPass">Mudar palavra-passe</a><a id="aSair">Sair</a>`;
+    $('euBox').firstElementChild.insertAdjacentElement('beforebegin', Object.assign(vezTema.botao(), { style: 'float:right' }));
+    // Paleta de comandos (Ctrl+K): páginas, lojas e atalhos
+    vezPaleta.fonte(() => [
+      ...MENU.filter(([t]) => t !== 'sep' && !document.querySelector(`nav a[data-t="${t}"]`)?.hidden).map(([t, i, n]) => ({ nome: n, grupo: 'Página', ic: icone(i), ir: () => { location.hash = t; } })),
+      ...LOJAS_EU.filter(l => l.id !== LOJA).map(l => ({ nome: l.nome, grupo: 'Loja', ic: '🏪', ir: () => { location.href = `/admin?loja=${encodeURIComponent(l.id)}${location.hash}`; } })),
+      { nome: 'Abrir o kiosk (pré-visualização)', grupo: 'Abrir', ic: '🎫', palavras: 'kiosk senha', ir: () => window.open(`/kiosk?loja=${encodeURIComponent(LOJA)}&preview=1`) },
+      { nome: 'Abrir a TV (pré-visualização)', grupo: 'Abrir', ic: '📺', palavras: 'tv ecra', ir: () => window.open(`/tv?loja=${encodeURIComponent(LOJA)}&preview=1`) },
+      { nome: 'Abrir o tablet do balcão', grupo: 'Abrir', ic: '🧑‍💼', palavras: 'chamador balcao tablet', ir: () => window.open(`/balcao?loja=${encodeURIComponent(LOJA)}`) },
+      ...(forn ? [{ nome: 'Painel do fornecedor', grupo: 'Abrir', ic: '🧭', palavras: 'licencas faturacao', ir: () => { location.href = '/fornecedor'; } }] : []),
+      { nome: 'Alternar tema claro / escuro', grupo: 'Ação', ic: '🌓', palavras: 'dark modo noturno', ir: () => vezTema.alternar() },
+    ]);
+    if (forn) $('menu').insertAdjacentHTML('beforeend', `<a href="/fornecedor" class="forn">${icone('painel')}Painel do fornecedor</a>`);
+    const al = document.querySelector('nav a[data-t="lojas"]'); if (al) al.hidden = false;
+    $('lNovaCard').hidden = !forn;
+    document.body.classList.toggle('e-cliente', !forn);
+    $('aSair').onclick = async () => { await api('/api/logout', {}); location.replace('/login'); };
+    $('aPass').onclick = async () => {
+      const atual = prompt('Palavra-passe atual:'); if (!atual) return;
+      const nova = prompt('Nova palavra-passe (mínimo 8 caracteres):'); if (!nova) return;
+      try { await api('/api/eu/password', { atual, nova }); toast('Palavra-passe alterada'); } catch (e) { toast(e.message, true); }
+    };
+    carregarAlertas();
+    arrancar(); abrirTab(); // só depois de confirmar o acesso
+  })();
+  const lig = indicadorLigacao();
+  let est = null, cfg = null;
+  const MENU = [['painel', 'painel', 'Painel'], ['senhas', 'senha', 'Senhas de hoje'], ['estat', 'grafico', 'Estatísticas'],
+    ['sep', '', 'Loja'], ['atendimento', 'fila', 'Filas e atendimento'], ['horario', 'relogio', 'Horário e alertas'],
+    ['sep', '', 'Aparência'], ['marca', 'pincel', 'Marca'], ['kdesign', 'senha', 'Kiosk'], ['ecras', 'tv', 'TVs'], ['tv', 'imagem', 'Conteúdos das TVs'],
+    ['sep', '', 'Administração'], ['equipa', 'pessoas', 'Equipa e histórico'], ['instal', 'telemovel', 'Equipamentos'], ['lojas', 'loja', 'Lojas']];
+  $('menu').innerHTML = MENU.map(([t, i, n]) => t === 'sep' ? `<div class="sep">${n}</div>` : `<a href="#${t}" data-t="${t}">${icone(i)}${n}</a>`).join('');
+  const PALETA = ['#ff5a1f', '#e11d48', '#ec4899', '#8b5cf6', '#6366f1', '#3b82f6', '#0ea5e9', '#14b8a6', '#10b981', '#22c55e', '#f59e0b', '#0f1420'];
+  const estrelas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+
+  // Módulos: lojas só com conteúdos escondem tudo o que é de senhas
+  let SENHAS = true;
+  function aplicarModulos(m) {
+    const antes = SENHAS; SENHAS = m?.senhas !== false;
+    document.body.classList.toggle('so-senhas-off', !SENHAS);
+    ['painel', 'estat', 'senhas', 'atendimento', 'kdesign'].forEach(t => { const a = document.querySelector(`nav a[data-t="${t}"]`); if (a) a.hidden = !SENHAS; });
+    if (!SENHAS && ['', '#painel', '#estat', '#senhas', '#atendimento', '#kdesign'].includes(location.hash)) location.hash = '#ecras';
+    else if (antes !== SENHAS && location.hash === '#ecras' && cfg) renderTvForm();
+  }
+  function abrirTab() {
+    if (location.hash === '#config') { history.replaceState(null, '', '#atendimento'); }
+    const t = (location.hash || (SENHAS ? '#painel' : '#ecras')).slice(1);
+    document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+    document.querySelectorAll('nav a[data-t]').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+    ({ painel: carregarPrevisao, estat: carregarEstat, senhas: carregarSenhas, config: carregarConfig, atendimento: carregarConfig, horario: carregarConfig, marca: carregarConfig, tv: carregarConfig, ecras: carregarEcras, kdesign: carregarKdesign, equipa: carregarEquipa, instal: renderInstal, lojas: carregarLojas })[t]?.();
+  }
+  window.onhashchange = abrirTab;
+
+  fetch('/api/lojas').then(r => r.json()).then(l => {
+    if (!Array.isArray(l)) return;
+    $('lojaSel').innerHTML = l.map(x => `<option value="${esc(x.id)}" ${x.id === LOJA ? 'selected' : ''}>${esc(x.nome)}</option>`).join('');
+  });
+  $('lojaSel').onchange = e => location.href = `?loja=${encodeURIComponent(e.target.value)}${location.hash}`;
+
+  // ---------- Painel
+  function renderPainel(e) {
+    // Loja com servidor próprio ligada ao portal do fornecedor (configuração igual nos dois lados)
+    document.body.classList.toggle('gerida', !!e.loja.soPortal);
+    if (e.loja.gerida) {
+      if (!$('avGerida')) document.querySelector('main').insertAdjacentHTML('afterbegin', '<div id="avGerida" class="card" style="margin-bottom:16px;padding:12px 16px"></div>');
+      const av = $('avGerida');
+      av.style.cssText += e.loja.soPortal ? ';background:#ede9fe;border-color:#c4b5fd;color:#4c1d95' : ';background:#ecfdf5;border-color:#a7f3d0;color:#065f46';
+      av.innerHTML = e.loja.soPortal ? '🔒 <b>Configuração feita pelo seu fornecedor.</b> Filas, TVs, conteúdos e kiosk são alterados no portal do fornecedor e chegam aqui sozinhos. Aqui pode acompanhar o dia, pausar balcões, pôr filas fora de serviço e enviar mensagens urgentes.'
+        : '🔄 <b>Ligada ao portal do fornecedor.</b> O que alterar aqui é enviado ao fornecedor, e o que ele alterar chega aqui — a configuração fica sempre igual nos dois lados.';
+    } else if ($('avGerida')) $('avGerida').remove();
+    aplicarModulos(e.loja.modulos);
+    if (location.hash === '#ecras' && cfg?.tvs) renderTvTabs(e);
+    est = e; aplicarMarca(e.loja);
+    const av = $('lojaAv'); av.textContent = e.loja.logo ? '' : e.loja.nome[0]; av.style.backgroundImage = e.loja.logo ? `url(${e.loja.logo})` : '';
+    const h = new Date().getHours();
+    $('ola').textContent = `${h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite'} 👋`;
+    $('olaSub').textContent = `${e.loja.nome} · ${new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+    const t = e.totais;
+    $('pKpis').innerHTML = [
+      ['Em espera agora', t.emEspera, `${e.balcoes.filter(b => !b.pausa).length} balcões ativos`, 'destaque'],
+      ['Espera média hoje', fmtMin(t.esperaMedia), 'desde a senha até à chamada'],
+      ['Atendidos hoje', t.atendidas, `${t.emitidas} senhas emitidas`],
+      ['Satisfação hoje', t.satisfacao ? t.satisfacao.toFixed(1) + ' ★' : '—', `${t.avaliacoes} avaliações`],
+      ['Senhas digitais', t.emitidas ? Math.round((t.digitais / t.emitidas) * 100) + '%' : '—', '🌱 talões poupados: ' + t.digitais],
+    ].map(([l, v, s, c]) => `<div class="card kpi ${c || ''}"><div class="l">${l}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    const cor = id => e.filas.find(f => f.id === id)?.cor;
+    $('pBalc').innerHTML = e.balcoes.map(b => `<div class="card bal" style="--c:${b.pausa ? 'var(--warn)' : b.atual ? esc(cor(b.atual.fila)) : 'var(--line)'}"><div class="barra"></div>
+      <div class="n">${esc(b.nome)}</div><div class="c" style="color:${b.atual ? esc(cor(b.atual.fila)) : 'var(--ink-3)'}">${b.pausa ? '☕' : b.atual ? esc(b.atual.codigo) : 'Livre'}</div>
+      <div class="t">${b.pausa ? 'Em pausa' : b.atual ? 'há ' + fmtTempo((Date.now() - b.atual.chamada) / 1000) : 'à espera de chamar'}</div></div>`).join('');
+    $('pFilas').innerHTML = e.filas.map(f => `<tr><td><span class="dot" style="background:${esc(f.cor)};margin-right:8px"></span><b>${esc(f.nome)}</b> ${f.prioridade ? '<span class="pill">prioritária</span>' : ''}</td>
+      <td><b style="font-size:16px">${f.emEspera}</b></td><td>${esc(f.ultimaChamada || '—')}</td><td>${f.emEspera ? '~' + f.esperaEstimadaMin + ' min' : '<span class="muted">sem espera</span>'}</td></tr>`).join('');
+    if ((location.hash || '#painel') === '#senhas') carregarSenhas();
+  }
+  let prevT = 0;
+  async function carregarPrevisao() {
+    if (Date.now() - prevT < 4000) return; prevT = Date.now();
+    const p = await api('previsao');
+    const horas = p.horas.filter(h => h.hora >= 8 && h.hora <= 22);
+    const max = Math.max(1, ...horas.map(h => Math.max(h.previsto, h.real)));
+    const hAt = new Date().getHours();
+    $('prevChart').innerHTML = horas.map(h => `<div class="col ${h.hora === hAt ? 'agora' : ''}" title="${h.hora}h · hoje ${h.real} · previsto ${h.previsto}">
+      <div class="prev" style="height:${(h.previsto / max) * 100}%"></div>
+      <div class="real" style="height:${(h.real / max) * 100}%;${h.hora > hAt ? 'opacity:0' : ''}">${h.real ? `<span class="n">${h.real}</span>` : ''}</div></div>`).join('');
+    $('prevEixo').innerHTML = horas.map(h => `<span>${h.hora}h</span>`).join('');
+    $('sugs').innerHTML = p.sugestoes.map((s, i) => `<div class="sug ${s.tipo}" style="animation-delay:${i * 60}ms"><div class="ic">${icone(s.icone)}</div><div><b>${esc(s.titulo)}</b><p>${esc(s.texto)}</p></div></div>`).join('')
+      || '<p class="muted">Ainda sem dados suficientes. As sugestões aparecem após alguns dias de utilização.</p>';
+  }
+
+  // ---------- Estatísticas
+  async function carregarEstat() {
+    linksRelatorio(); carregarRelCfg();
+    const s = await api(`estatisticas?dias=${$('periodo').value}`);
+    $('eKpis').innerHTML = [
+      ['Senhas emitidas', s.total], ['Atendidas', s.atendidas], ['Espera média', fmtTempo(s.esperaMedia)], ['Espera máxima', fmtTempo(s.esperaMax)],
+      ['Atendimento médio', fmtTempo(s.atendMedio)], ['Ausentes / desistências', `${s.ausentes} / ${s.desistencias}`], ['Senhas digitais', s.total ? Math.round(s.digitais / s.total * 100) + '%' : '—'],
+    ].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+    const horas = s.porHora.filter(h => h.hora >= 7 && h.hora <= 23), max = Math.max(1, ...horas.map(h => h.senhas));
+    $('eChart').innerHTML = horas.map(h => `<div class="col" title="${h.hora}h: ${h.senhas}"><div class="real" style="height:${(h.senhas / max) * 100}%">${h.senhas ? `<span class="n">${h.senhas}</span>` : ''}</div></div>`).join('');
+    $('eEixo').innerHTML = horas.map(h => `<span>${h.hora}h</span>`).join('');
+    const totN = Math.max(1, s.distNotas.reduce((a, b) => a + b, 0));
+    $('eSat').innerHTML = s.satisfacao ? `<div><div class="big">${s.satisfacao.toFixed(1)}<small>/5</small></div><div class="stars">${estrelas(s.satisfacao)}</div><div class="muted" style="font-size:13px;margin-top:4px">${s.avaliacoes} avaliações</div></div>
+      <div class="dist">${[5, 4, 3, 2, 1].map(n => `<div>${n} ★<i><b style="width:${(s.distNotas[n - 1] / totN) * 100}%"></b></i><span style="width:34px;text-align:right">${s.distNotas[n - 1]}</span></div>`).join('')}</div>`
+      : '<p class="muted">Sem avaliações neste período.</p>';
+    $('eComent').innerHTML = s.comentarios.map(c => `<div class="coment"><span class="stars" style="font-size:14px">${estrelas(c.nota)}</span><div>${esc(c.comentario)}</div><div class="meta">${esc(c.codigo)} · ${esc(c.balcao)} · ${new Date(c.dia).toLocaleDateString('pt-PT')}</div></div>`).join('') || '<p class="muted">Sem comentários.</p>';
+    $('eFilas').innerHTML = s.porFila.map(f => `<tr><td><span class="dot" style="background:${esc(f.cor)};margin-right:8px"></span>${esc(f.fila)}</td><td>${f.total}</td><td>${fmtTempo(f.esperaMedia)}</td><td>${fmtTempo(f.atendMedio)}</td></tr>`).join('');
+    $('eBalc').innerHTML = s.porBalcao.map(b => `<tr><td>${esc(b.balcao)}</td><td>${b.atendidas}</td><td>${fmtTempo(b.atendMedio)}</td><td>${b.satisfacao ? b.satisfacao.toFixed(1) + ' <span class="stars" style="font-size:13px">★</span>' : '—'}</td></tr>`).join('');
+  }
+  $('periodo').onchange = carregarEstat;
+
+  // ---------- Senhas
+  async function carregarSenhas() {
+    const l = await api('senhas');
+    const nomeB = id => est?.balcoes.find(b => b.id === id)?.nome || '—';
+    $('sResumo').textContent = `${l.length} senhas · ${l.filter(s => s.estado === 'espera').length} em espera`;
+    $('sLista').innerHTML = l.map(s => `<tr><td><b>${esc(s.codigo)}</b></td><td><span class="est ${s.estado}">${s.estado}</span></td>
+      <td>${s.canal === 'remoto' ? '📱 telemóvel' : s.digital ? '🎫 kiosk + 📱' : '🎫 kiosk'}${s.offline ? ' <span title="Tirada com o kiosk sem ligação ao servidor e sincronizada depois">📶 sem ligação</span>' : ''}</td>
+      <td>${new Date(s.criada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</td>
+      <td>${s.chamada ? fmtTempo((s.chamada - s.criada) / 1000) : s.estado === 'espera' ? fmtTempo((Date.now() - s.criada) / 1000) + '…' : '—'}</td>
+      <td>${s.fim && s.chamada ? fmtTempo((s.fim - s.chamada) / 1000) : '—'}</td><td>${esc(s.balcao ? nomeB(s.balcao) : '—')}</td><td>${s.nota ? '★'.repeat(s.nota) : ''}</td></tr>`).join('')
+      || '<tr><td colspan="8" class="muted">Ainda não há senhas hoje.</td></tr>';
+  }
+  $('bReset').onclick = async () => { if (!confirm('Apagar as senhas de hoje e recomeçar a numeração?')) return; await api('reset', {}); toast('Numeração recomeçada'); carregarSenhas(); };
+
+  // ---------- Configuração
+  async function carregarConfig() {
+    cfg = await api('config');
+    $('cNome').value = cfg.nome; $('cSetor').value = cfg.setor; $('cMsg').value = cfg.mensagem || '';
+    $('cCor').value = cfg.corMarca; $('cRemota').checked = cfg.senhaRemota; $('cTalao').value = cfg.talao; $('cBalcCli').checked = cfg.balcaoCliente !== false; $('cFilasFixas').checked = !!cfg.filasBalcaoFixas; $('cKEspera').checked = cfg.kiosk?.mostrarEspera !== false; $('cKTempo').checked = cfg.kiosk?.mostrarTempo !== false;
+     renderAvisos();
+    renderCores(); renderLogo(); renderRegras(); renderFilas(); renderBalc(); renderMedias(); renderHorario();
+  }
+  function renderCores() { $('cCores').innerHTML = PALETA.map(c => `<button style="background:${c}" data-c="${c}" class="${c === $('cCor').value ? 'on' : ''}"></button>`).join(''); }
+  $('cCores').onclick = e => { const c = e.target.dataset.c; if (c) { $('cCor').value = c; aplicarMarca({ corMarca: c }); renderCores(); } };
+  $('cCor').oninput = e => { aplicarMarca({ corMarca: e.target.value }); renderCores(); };
+  function renderLogo() { $('cLogoPrev').style.backgroundImage = cfg.logo ? `url(${cfg.logo})` : ''; $('cLogoPrev').textContent = cfg.logo ? '' : 'sem logo'; }
+  $('cLogo').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { cfg.logo = (await api('logo', { nome: f.name, dados: await b64(f) })).logo; renderLogo(); toast('Logótipo atualizado'); } catch (er) { toast(er.message, true); } e.target.value = ''; };
+  $('cLogoDel').onclick = async () => { cfg.logo = ''; await api('config', { logo: '' }); renderLogo(); };
+  function renderFilas() {
+    $('cFilas').innerHTML = cfg.filas.map((f, i) => `<tr>
+      <td><input data-i="${i}" data-k="nome" value="${esc(f.nome)}"></td><td><input data-i="${i}" data-k="descricao" value="${esc(f.descricao || '')}">
+        <div style="display:flex;gap:8px;align-items:center;font-size:12px;margin-top:6px;white-space:nowrap"><label style="display:flex;gap:5px;align-items:center;cursor:pointer" title="Restaurantes: no kiosk o cliente indica quantas pessoas são; no tablet escolhe-se o tamanho da mesa livre e o Vez chama o grupo que melhor cabe"><input type="checkbox" data-i="${i}" data-k="modoMesa" ${f.modoMesa ? 'checked' : ''}> 🍽️ Mesas (pede nº de pessoas)</label>
+        ${f.modoMesa ? `<label style="display:flex;gap:4px;align-items:center">até <input type="number" min="2" max="30" data-i="${i}" data-k="maxPessoas" value="${f.maxPessoas || 10}" style="width:58px;padding:4px 6px"> pess.</label>` : ''}</div></td>
+      <td><input data-i="${i}" data-k="prefixo" value="${esc(f.prefixo)}" maxlength="2" style="width:64px"></td>
+      <td><input type="color" data-i="${i}" data-k="cor" value="${esc(f.cor)}" style="width:52px"></td>
+      <td class="col-peso"><input type="number" min="0" max="20" data-i="${i}" data-k="peso" value="${f.peso ?? 1}" style="width:68px"></td>
+      <td><label class="switch"><input type="checkbox" data-i="${i}" data-k="prioridade" ${f.prioridade ? 'checked' : ''}><span></span></label>
+        ${f.prioridade ? `<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:6px;white-space:nowrap;cursor:pointer" title="Símbolos de deficiência, idosos, grávidas e crianças de colo no kiosk, na TV e no telemóvel"><input type="checkbox" data-i="${i}" data-k="simbolos" ${f.simbolos !== false ? 'checked' : ''}> Símbolos <span style="font-size:10px;--c:${esc(f.cor)}">${htmlSimbolosPri()}</span></label>` : ''}</td>
+      <td><div style="display:flex;gap:4px;align-items:center"><input type="time" data-i="${i}" data-k="horarioDe" value="${esc(f.horarioDe || '')}" style="width:100px">–<input type="time" data-i="${i}" data-k="horarioAte" value="${esc(f.horarioAte || '')}" style="width:100px"></div></td>
+      <td><input type="number" min="0" max="9999" data-i="${i}" data-k="limiteDia" value="${f.limiteDia || 0}" style="width:76px"></td>
+      <td><label class="switch"><input type="checkbox" data-i="${i}" data-k="ativa" ${f.ativa !== false ? 'checked' : ''}><span></span></label></td>
+      <td><button class="btn line sm" data-del="${i}">${icone('x')}</button></td></tr>`).join('');
+  }
+  function renderBalc() {
+    $('cBalc').innerHTML = cfg.balcoes.map((b, i) => `<tr><td style="min-width:180px"><input data-b="${i}" value="${esc(b.nome)}"></td>
+      <td><div class="fchips">${cfg.filas.map(f => `<button class="fchip ${b.filas?.includes(f.id) ? 'on' : ''}" style="--c:${esc(f.cor)}" data-bf="${i}" data-f="${esc(f.id)}"><span class="dot" style="background:${esc(f.cor)}"></span>${esc(f.nome)}</button>`).join('')}</div></td>
+      <td style="width:110px;text-align:center"><label class="switch" title="Este chamador vê o painel Mesa livre e escolhe o grupo pelo tamanho da mesa"><input type="checkbox" data-bm="${i}" ${b.mesas ? 'checked' : ''}><span></span></label></td>
+      <td style="width:60px"><button class="btn line sm" data-delb="${i}">${icone('x')}</button></td></tr>`).join('');
+  }
+  $('cFilas').oninput = e => { const { i, k } = e.target.dataset; if (i == null) return; cfg.filas[i][k] = e.target.type === 'checkbox' ? e.target.checked : k === 'prefixo' ? e.target.value.toUpperCase() : k === 'peso' ? Math.max(0, +e.target.value || 0) : e.target.value; renderSimul(); if (k === 'cor' || k === 'nome' || k === 'prioridade') renderBalc(); if (k === 'prioridade' || k === 'modoMesa') renderFilas(); };
+  $('cFilas').onclick = e => { const b = e.target.closest('[data-del]'); if (b) { cfg.filas.splice(+b.dataset.del, 1); renderFilas(); } };
+  $('cBalc').oninput = e => { if (e.target.dataset.b != null) cfg.balcoes[e.target.dataset.b].nome = e.target.value; if (e.target.dataset.bm != null) cfg.balcoes[e.target.dataset.bm].mesas = e.target.checked; };
+  $('cBalc').onchange = $('cBalc').oninput;
+  $('cBalc').onclick = e => {
+    const c = e.target.closest('[data-bf]');
+    if (c) { const b = cfg.balcoes[+c.dataset.bf], f = c.dataset.f; b.filas = b.filas || []; b.filas = b.filas.includes(f) ? b.filas.filter(x => x !== f) : [...b.filas, f]; renderBalc(); return; }
+    const b = e.target.closest('[data-delb]'); if (b) { cfg.balcoes.splice(+b.dataset.delb, 1); renderBalc(); }
+  };
+  $('bAddFila').onclick = () => { const u = new Set(cfg.filas.map(f => f.id)); const id = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !u.has(c)) || String(Date.now());
+    cfg.filas.push({ id, nome: 'Nova fila', descricao: '', prefixo: id, cor: PALETA[cfg.filas.length % PALETA.length], prioridade: false, ativa: true, peso: 1 }); renderFilas(); renderBalc(); renderSimul(); };
+  $('bAddBalc').onclick = () => { const id = String(Math.max(0, ...cfg.balcoes.map(b => +b.id || 0)) + 1); cfg.balcoes.push({ id, nome: 'Balcão ' + id, pausa: false, filas: [] }); renderBalc(); };
+  const guardarCfg = async () => {
+    try {
+      if (!cfg.filas.length) throw new Error('Precisa de pelo menos uma fila');
+      if (cfg.filas.some(f => !f.prefixo)) throw new Error('Todas as filas precisam de prefixo');
+      if (!cfg.balcoes.length) throw new Error('Precisa de pelo menos um balcão');
+      await api('config', { nome: $('cNome').value, setor: $('cSetor').value, mensagem: $('cMsg').value, corMarca: $('cCor').value,
+        senhaRemota: $('cRemota').checked, talao: $('cTalao').value, filas: cfg.filas, balcoes: cfg.balcoes, chamada: cfg.chamada,
+        balcaoCliente: $('cBalcCli').checked, filasBalcaoFixas: $('cFilasFixas').checked,
+        kiosk: { mostrarEspera: $('cKEspera').checked, mostrarTempo: $('cKTempo').checked },
+        horario: { ativo: $('hAtivo').checked, dias: cfg.horario.dias, foraTv: $('hForaTv').value, mensagem: $('hMsg').value },
+        alertas: { esperaMin: +$('aEspera').value || 0, filaMax: +$('aFila').value || 0, ecras: $('aEcras').checked, canal: $('aCanal').value, telefone: $('aTel').value, email: $('aEmail').value } });
+      toast('✓ Alterações guardadas · ecrãs atualizados');
+    } catch (e) { toast(e.message, true); }
+  };
+  document.querySelectorAll('.bGuardarCfg').forEach(b => { b.innerHTML = `${icone('check')} Guardar alterações`; b.onclick = guardarCfg; });
+
+  // ---------- Avisos SMS/WhatsApp
+  let avCanais = [];
+  async function renderAvisos() {
+    const a = cfg.avisos || {}; const forn = EU && EU.papel === 'fornecedor';
+    let uso = { usoMes: 0 }; try { uso = await api('mensagens'); } catch (e) {}
+    $('avUso').textContent = `${uso.usoMes} mensagens este mês`;
+    $('avBloq').innerHTML = a.permitido ? '' : (forn ? `Serviço extra desligado para este cliente. <button class="btn sm" id="avLigar" style="margin-left:8px">Ativar para este cliente</button>`
+      : 'Este é um serviço extra. Peça ao seu fornecedor para o ativar.');
+    $('avConf').hidden = !a.permitido;
+    if ($('avLigar')) $('avLigar').onclick = async () => { await api('avisos', { avisos: { permitido: true } }); cfg = await api('config'); renderAvisos(); toast('Avisos ativados para este cliente'); };
+    $('avAtivo').checked = a.ativo; $('avQuando').value = a.quando; $('avNum').value = a.numeroWhatsapp || '';
+    $('avT1').value = a.textoConfirmacao; $('avT2').value = a.textoQuase; $('avT3').value = a.textoChamada;
+    avCanais = [...(a.canais || [])]; pintarAvCanais();
+  }
+  const pintarAvCanais = () => { $('avCanaisCfg').innerHTML = [['whatsapp', '💬 WhatsApp'], ['sms', '✉️ SMS']].map(([c, n]) => `<button class="fchip ${avCanais.includes(c) ? 'on' : ''}" style="--c:var(--brand)" data-avc="${c}">${n}</button>`).join(''); };
+  $('avCanaisCfg').onclick = e => { const b = e.target.closest('[data-avc]'); if (!b) return; const c = b.dataset.avc; avCanais = avCanais.includes(c) ? avCanais.filter(x => x !== c) : [...avCanais, c]; if (!avCanais.length) avCanais = [c]; pintarAvCanais(); };
+  $('avGuardar').onclick = async () => {
+    try { cfg.avisos = await api('avisos', { avisos: { ativo: $('avAtivo').checked, canais: avCanais, quando: $('avQuando').value, numeroWhatsapp: $('avNum').value,
+      textoConfirmacao: $('avT1').value, textoQuase: $('avT2').value, textoChamada: $('avT3').value } }); toast('✓ Avisos guardados'); } catch (e) { toast(e.message, true); }
+  };
+  $('avVer').onclick = async () => {
+    const d = await api('mensagens');
+    $('avLista').innerHTML = d.recentes.length ? `<div class="tbl-wrap"><table><thead><tr><th>Quando</th><th>Para</th><th>Canal</th><th>Mensagem</th><th>Estado</th></tr></thead><tbody>${d.recentes.map(m => `<tr><td>${new Date(m.data).toLocaleString('pt-PT', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</td><td>${esc(m.para)}</td><td>${m.canal === 'sms' ? '✉️ SMS' : '💬 WhatsApp'}</td><td style="max-width:420px">${esc(m.texto)}</td><td>${m.estado === 'erro' ? `<span class="est ausente" title="${esc(m.erro)}">erro</span>` : `<span class="est atendida">${esc(m.estado)}</span>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Ainda não foram enviadas mensagens.</p>';
+  };
+
+
+  // ---------- Regras de chamada
+  const MODOS = [
+    ['chegada', '🕐', 'Ordem de chegada', 'Quem chega primeiro é atendido primeiro, seja qual for a fila. Ignora prioridades.'],
+    ['prioridade', '⭐', 'Prioridades primeiro', 'Filas prioritárias passam à frente; as restantes por ordem de chegada.'],
+    ['proporcao', '🎛️', 'Personalizada', 'Escolhe quem passa sempre à frente e depois a sequência (ex.: 2 Encomendas, 1 Take-away… e repete).'],
+  ];
+  function renderRegras() {
+    const c = cfg.chamada;
+    $('cModos').innerHTML = MODOS.map(([id, e, t, d]) => `<button class="modo ${c.modo === id ? 'on' : ''}" data-modo="${id}"><div class="e">${e}</div><b>${t}</b><span>${d}</span></button>`).join('');
+    $('cMaxEspera').value = c.maxEsperaMin; $('cEscolha').checked = c.escolhaBalcao !== false;
+    $('tFilas').classList.add('sem-peso');
+    renderSimul();
+  }
+  // Editor da regra personalizada: 1) sempre primeiro  2) sequência que se repete
+  function renderPers() {
+    const c = cfg.chamada; $('cPers').hidden = c.modo !== 'proporcao';
+    if (c.modo !== 'proporcao') return;
+    c.primeiro = (c.primeiro || []).filter(id => cfg.filas.some(f => f.id === id));
+    c.sequencia = (c.sequencia || []).filter(x => cfg.filas.some(f => f.id === x.fila));
+    const fila = id => cfg.filas.find(f => f.id === id);
+    const opts = sel => cfg.filas.filter(f => !c.primeiro.includes(f.id)).map(f => `<option value="${esc(f.id)}" ${f.id === sel ? 'selected' : ''}>${esc(f.nome)}</option>`).join('');
+    const fora = cfg.filas.filter(f => f.ativa !== false && !c.primeiro.includes(f.id) && !c.sequencia.some(x => x.fila === f.id));
+    $('cPers').innerHTML = `
+      <div class="bloco"><h4>1. Chamar sempre primeiro</h4><div class="ajuda">Enquanto houver alguém nestas filas, são chamadas antes de todas as outras (pela ordem em que as marcar). Nenhuma marcada = ninguém passa à frente.</div>
+        ${cfg.filas.map(f => { const k = c.primeiro.indexOf(f.id); return `<button class="fprim ${k >= 0 ? 'on' : ''}" style="--c:${esc(f.cor)}" data-prim="${esc(f.id)}"><span class="dot" style="background:${esc(f.cor)}"></span>${esc(f.nome)}${k >= 0 ? `<span class="ord">${k + 1}º</span>` : ''}</button>`; }).join('')}</div>
+      <div class="bloco"><h4>2. Depois, chamar por esta ordem (e repetir)</h4><div class="ajuda">Ex.: 2 de Encomendas, depois 1 de Take-away, e volta ao início. Se uma fila estiver vazia, passa ao passo seguinte.</div>
+        ${c.sequencia.map((x, i) => `<div class="passo"><span class="num">${i + 1}</span>Chamar <input type="number" min="1" max="20" value="${x.n}" data-pn="${i}"> de
+          <select data-pf="${i}">${opts(x.fila)}</select>
+          <span class="x"><button class="ib" data-pm="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} title="Subir">↑</button><button class="ib" data-pm="${i}" data-d="1" ${i === c.sequencia.length - 1 ? 'disabled' : ''} title="Descer">↓</button><button class="ib" data-pdel="${i}" title="Remover">✕</button></span></div>`).join('')
+          || '<p class="muted" style="font-size:13px;margin-bottom:8px">Sem passos: as filas são chamadas por ordem de chegada.</p>'}
+        ${cfg.filas.some(f => !c.primeiro.includes(f.id)) ? `<button class="btn ghost sm" id="bPasso">+ Adicionar passo</button>` : ''}
+        ${fora.length && c.sequencia.length ? `<div class="aviso-fora">⚠ ${fora.map(f => esc(f.nome)).join(', ')} não ${fora.length > 1 ? 'estão' : 'está'} na sequência: só ${fora.length > 1 ? 'são chamadas' : 'é chamada'} quando as outras filas estiverem vazias.</div>` : ''}</div>`;
+  }
+  $('cPers').addEventListener('click', e => {
+    const c = cfg.chamada, el = e.target.closest('button'); if (!el) return;
+    if (el.dataset.prim) { const id = el.dataset.prim; c.primeiro = c.primeiro.includes(id) ? c.primeiro.filter(x => x !== id) : [...c.primeiro, id]; c.sequencia = c.sequencia.filter(x => !c.primeiro.includes(x.fila)); }
+    else if (el.id === 'bPasso') { const usadas = c.sequencia.map(x => x.fila); const f = cfg.filas.find(f => !c.primeiro.includes(f.id) && !usadas.includes(f.id)) || cfg.filas.find(f => !c.primeiro.includes(f.id)); c.sequencia.push({ fila: f.id, n: 1 }); }
+    else if (el.dataset.pdel != null) c.sequencia.splice(+el.dataset.pdel, 1);
+    else if (el.dataset.pm != null) { const i = +el.dataset.pm, j = i + +el.dataset.d; [c.sequencia[i], c.sequencia[j]] = [c.sequencia[j], c.sequencia[i]]; }
+    else return;
+    renderSimul();
+  });
+  $('cPers').addEventListener('change', e => {
+    const c = cfg.chamada, t = e.target;
+    if (t.dataset.pn != null) c.sequencia[+t.dataset.pn].n = Math.min(20, Math.max(1, +t.value || 1));
+    if (t.dataset.pf != null) c.sequencia[+t.dataset.pf].fila = t.value;
+    renderSimul();
+  });
+  function renderSimul() {
+    if (!cfg?.chamada) return;
+    renderPers();
+    const c = cfg.chamada, cor = id => cfg.filas.find(f => f.id === id)?.cor, pre = id => cfg.filas.find(f => f.id === id)?.prefixo;
+    const chip = id => `<i style="--c:${esc(cor(id))}">${esc(pre(id))}</i>`;
+    const prio = cfg.filas.filter(f => f.prioridade);
+    let html = '', tit = 'Simulação: como são escolhidas as próximas senhas (com todas as filas com clientes)';
+    if (c.modo === 'chegada') html = '<em>Pela hora a que cada senha foi tirada: as filas não contam.</em>';
+    else if (c.modo === 'prioridade') html = (prio.length ? prio.map(f => chip(f.id) + chip(f.id)).join('') + '<em>primeiro todas as prioritárias, depois</em>' : '') + '<em>por ordem de chegada</em>';
+    else {
+      const slots = []; (c.sequencia || []).forEach(x => { for (let i = 0; i < x.n; i++) slots.push(x.fila); });
+      const prim = (c.primeiro || []).map(id => chip(id) + chip(id)).join('') + (c.primeiro?.length ? '<em>sempre primeiro, depois:</em>' : '');
+      if (!slots.length) html = prim + '<em>por ordem de chegada</em>';
+      else {
+        const seq = Array.from({ length: Math.min(24, Math.max(slots.length * 2, 10)) }, (_, i) => slots[i % slots.length]);
+        html = prim + seq.map(chip).join('') + '<em>…e repete. Filas vazias são saltadas.</em>';
+      }
+    }
+    if (c.maxEsperaMin) html += `<em>· quem esperar mais de ${c.maxEsperaMin} min passa à frente</em>`;
+    $('simulTit').textContent = tit; $('cSimul').innerHTML = html;
+  }
+  $('cModos').onclick = e => { const b = e.target.closest('[data-modo]'); if (b) { cfg.chamada.modo = b.dataset.modo; renderRegras(); } };
+  $('cEscolha').onchange = e => { cfg.chamada.escolhaBalcao = e.target.checked; };
+  $('cMaxEspera').oninput = e => { cfg.chamada.maxEsperaMin = Math.max(0, +e.target.value || 0); renderSimul(); };
+
+  // ---------- Operação: horário, alertas, mensagem urgente, filas fora de serviço
+  const DIAS_SEM = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
+  function renderHorario() {
+    const h = cfg.horario;
+    $('hAtivo').checked = h.ativo; $('hForaTv').value = h.foraTv; $('hMsg').value = h.mensagem;
+    $('hDias').innerHTML = DIAS_SEM.map(([i, n]) => { const d = h.dias[i]; return `<div class="hor"><b>${n}</b>
+      <label class="switch"><input type="checkbox" data-hd="${i}" data-hk="aberto" ${d.aberto ? 'checked' : ''}><span></span></label>
+      <div class="hh">${d.aberto ? `<input type="time" data-hd="${i}" data-hk="de" value="${esc(d.de)}"> às <input type="time" data-hd="${i}" data-hk="ate" value="${esc(d.ate)}">` : '<span class="muted">Fechado</span>'}</div></div>`; }).join('');
+    $('hDias').style.opacity = h.ativo ? '' : '.45';
+    const a = cfg.alertas;
+    $('aEspera').value = a.esperaMin; $('aFila').value = a.filaMax; $('aEcras').checked = a.ecras; $('aCanal').value = a.canal; $('aTel').value = a.telefone; $('aEmail').value = a.email;
+  }
+  $('hDias').addEventListener('input', e => { const i = e.target.dataset.hd; if (i == null) return; const d = cfg.horario.dias[i], k = e.target.dataset.hk;
+    d[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'aberto') renderHorario(); });
+  $('hAtivo').onchange = e => { cfg.horario.ativo = e.target.checked; $('hDias').style.opacity = e.target.checked ? '' : '.45'; };
+
+  function renderOperacao(e) {
+    const l = e.loja, f = [];
+    if (l.teste) f.push(`<div class="faixa-topo teste">🎁 Período de teste grátis: ${l.teste.dias <= 0 ? 'termina hoje' : `faltam ${l.teste.dias} dia${l.teste.dias > 1 ? 's' : ''}`} (até ${new Date(l.teste.ate).toLocaleDateString('pt-PT')}). Fale com o seu fornecedor para continuar.</div>`);
+    if (l.aberta === false) f.push(`<div class="faixa-topo fechado">🌙 Loja fechada (horário de funcionamento). ${esc(l.proximaAbertura || '')}<span class="sp"></span><a href="#horario">Horário</a></div>`);
+    if (l.urgente) f.push(`<div class="faixa-topo urgente">📢 Nos ecrãs: "${esc(l.urgente.texto)}"${l.urgente.ate ? ` · até às ${new Date(l.urgente.ate).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}` : ''}<span class="sp"></span><button class="btn line sm" data-urg-off>Remover</button></div>`);
+    $('faixas').innerHTML = f.join('');
+    $('uAtual').innerHTML = l.urgente ? `<span class="pill" style="background:rgba(239,68,68,.12);color:#b91c1c">● A mostrar agora</span> <button class="btn line sm" data-urg-off>Remover</button>` : '';
+    $('pServ').innerHTML = e.filas.filter(x => x.ativa !== false).map(x => `<div class="fsw"><span class="dot" style="background:${esc(x.cor)}"></span><span class="nm">${esc(x.nome)}<div class="mot">${x.indisponivel ? esc(x.indisponivel) : 'Disponível'}</div></span>
+      <label class="switch" title="Disponível no kiosk"><input type="checkbox" data-serv="${esc(x.id)}" ${x.foraServico ? '' : 'checked'}><span></span></label></div>`).join('');
+  }
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-urg-off]')) return;
+    try { await api('urgente', { texto: '' }); toast('Mensagem removida dos ecrãs'); } catch (er) { toast(er.message, true); }
+  });
+  $('bUrg').onclick = async () => {
+    if (!$('uTexto').value.trim()) return toast('Escreva a mensagem', true);
+    try { await api('urgente', { texto: $('uTexto').value, tipo: $('uTipo').value, minutos: +$('uMin').value }); $('uTexto').value = ''; toast('📢 Mensagem enviada para os ecrãs'); } catch (er) { toast(er.message, true); }
+  };
+  $('pServ').onchange = async e => { const id = e.target.dataset.serv; if (!id) return;
+    try { await api('fila-servico', { fila: id, foraServico: !e.target.checked }); toast(e.target.checked ? 'Fila disponível no kiosk' : 'Fila fora de serviço no kiosk'); } catch (er) { toast(er.message, true); } };
+
+  // ---------- Alertas
+  let ALERTAS = [];
+  const ICON_AL = { espera: '⏱️', fila: '👥', ecra: '📺', email: '📧', teste: '🎁', contrato: '📄' };
+  async function carregarAlertas() { try { ALERTAS = await api('alertas'); renderAlertas(); } catch (e) {} }
+  function renderAlertas() {
+    const n = ALERTAS.filter(a => !a.lido).length;
+    $('nAlertas').hidden = !n; $('nAlertas').textContent = n;
+    $('lAlertas').innerHTML = ALERTAS.slice(0, 40).map(a => `<div class="al ${a.lido ? '' : 'novo'}"><span class="ic">${ICON_AL[a.tipo] || '🔔'}</span><div>${esc(a.texto)}<small>${new Date(a.data).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div></div>`).join('')
+      || '<p class="muted" style="font-size:14px">Sem alertas. Configure-os em Horário e alertas.</p>';
+    $('bNotif').hidden = !('Notification' in window) || Notification.permission === 'granted';
+  }
+  function novoAlerta(a) {
+    ALERTAS.unshift(a); renderAlertas(); toast(`${ICON_AL[a.tipo] || '🔔'} ${a.texto}`, true);
+    try { chime(); } catch (e) {}
+    if ('Notification' in window && Notification.permission === 'granted') new Notification(`Vez · ${est?.loja?.nome || ''}`, { body: a.texto });
+  }
+  $('bSino').onclick = async () => {
+    const on = !$('pAlertas').classList.contains('on'); $('pAlertas').classList.toggle('on', on);
+    if (on && ALERTAS.some(a => !a.lido)) { try { await api('alertas-lidos', {}); setTimeout(() => { ALERTAS.forEach(a => { a.lido = true; }); renderAlertas(); }, 2500); } catch (e) {} }
+  };
+  document.addEventListener('click', e => { if (!e.target.closest('#pAlertas') && !e.target.closest('#bSino')) $('pAlertas').classList.remove('on'); });
+  $('bNotif').onclick = async () => { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativadas neste computador' : 'Notificações bloqueadas pelo browser', p !== 'granted'); renderAlertas(); };
+
+  // ---------- Relatórios
+  function linksRelatorio() {
+    const d = $('periodo').value;
+    $('bCsv').href = `/api/loja/${encodeURIComponent(LOJA)}/exportar.csv?dias=${Math.max(1, +d)}`;
+    $('bRel').href = `/api/loja/${encodeURIComponent(LOJA)}/relatorio?dias=${Math.max(1, +d)}`;
+  }
+  async function carregarRelCfg() { try { const c = await api('config'); $('rEmail').value = c.relatorio?.email || ''; $('rSemanal').checked = !!c.relatorio?.semanal; } catch (e) {} }
+  $('bRelGuardar').onclick = async () => { try { await api('config', { relatorio: { email: $('rEmail').value, semanal: $('rSemanal').checked } }); toast('Guardado'); } catch (e) { toast(e.message, true); } };
+  $('bRelEnviar').onclick = async () => {
+    $('bRelEnviar').disabled = true;
+    try { const r = await api('relatorio-enviar', { email: $('rEmail').value, dias: Math.max(7, +$('periodo').value) }); toast(`📧 Relatório enviado para ${r.para.join(', ')}`); }
+    catch (e) { toast(e.message, true); } finally { $('bRelEnviar').disabled = false; }
+  };
+
+  // ---------- Equipa, versões e registo
+  async function carregarEquipa() {
+    const [us, vs, au] = await Promise.all([api(`/api/equipa?loja=${encodeURIComponent(LOJA)}`), api('versoes'), api('auditoria')]);
+    const quando = v => v ? new Date(v).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nunca';
+    $('qUsers').innerHTML = us.map(u => `<tr><td><b>${esc(u.nome)}</b>${u.eu ? ' <span class="pill">eu</span>' : ''}</td><td>${esc(u.utilizador)}</td>
+      <td>${u.gerivel ? `<select data-qp="${esc(u.id)}" style="width:auto"><option value="funcionario" ${u.papel === 'funcionario' ? 'selected' : ''}>Funcionário</option><option value="cliente" ${u.papel === 'cliente' ? 'selected' : ''}>Gerente</option></select>`
+        : `<span class="pill">${u.papel === 'funcionario' ? 'Funcionário' : 'Gerente'}</span>`}</td><td>${quando(u.ultimoAcesso)}</td>
+      <td>${u.gerivel ? `<div style="display:flex;gap:6px"><button class="btn ghost sm" data-qa="password" data-id="${esc(u.id)}">Nova palavra-passe</button><button class="btn line sm" data-qa="apagar" data-id="${esc(u.id)}">${icone('x')}</button></div>` : ''}</td></tr>`).join('')
+      || '<tr><td colspan="5" class="muted">Ainda não há utilizadores nesta loja.</td></tr>';
+    $('qVersoes').innerHTML = vs.map((v, i) => `<div class="ver"><div class="tx">${i === 0 ? '<b>Antes da última alteração</b>' : `Antes de alterar <b>${esc(v.resumo)}</b>`}${i === 0 ? ` <span class="muted">(${esc(v.resumo)})</span>` : ''}
+      <small>${quando(v.data)} · ${esc(v.quemNome)}</small></div><button class="btn ghost sm" data-repor="${esc(v.id)}">Repor</button></div>`).join('')
+      || '<p class="muted" style="font-size:14px">Ainda não há versões. Sempre que alguém altera a configuração, a versão anterior fica guardada aqui.</p>';
+    $('qAud').innerHTML = au.map(a => `<tr><td style="white-space:nowrap">${quando(a.data)}</td><td><b>${esc(a.acao)}</b><small>${esc(a.detalhe || '')}</small></td><td class="muted" style="font-size:13px">${esc(a.quem)}</td></tr>`).join('')
+      || '<tr><td class="muted">Sem registos.</td></tr>';
+  }
+  $('bQCriar').onclick = async () => {
+    try { const pass = $('qPass').value;
+      await api('/api/equipa', { acao: 'criar', nome: $('qNome').value, utilizador: $('qUser').value, password: pass, papel: $('qPapel').value, lojas: [LOJA] });
+      toast(`Utilizador criado · palavra-passe: ${pass}`); ['qNome', 'qUser', 'qPass'].forEach(i => { $(i).value = ''; }); carregarEquipa(); } catch (e) { toast(e.message, true); }
+  };
+  $('qUsers').addEventListener('change', async e => { const id = e.target.dataset.qp; if (!id) return;
+    try { await api('/api/equipa', { acao: 'papel', id, papel: e.target.value }); toast('Perfil alterado'); carregarEquipa(); } catch (er) { toast(er.message, true); } });
+  $('qUsers').addEventListener('click', async e => {
+    const b = e.target.closest('[data-qa]'); if (!b) return;
+    try {
+      if (b.dataset.qa === 'apagar') { if (!confirm('Apagar este utilizador?')) return; await api('/api/equipa', { acao: 'apagar', id: b.dataset.id }); toast('Utilizador apagado'); }
+      if (b.dataset.qa === 'password') { const p = prompt('Nova palavra-passe (mín. 8 caracteres):', Math.random().toString(36).slice(2, 12)); if (!p) return; await api('/api/equipa', { acao: 'password', id: b.dataset.id, password: p }); toast('Palavra-passe alterada: ' + p); }
+      carregarEquipa();
+    } catch (er) { toast(er.message, true); }
+  });
+  $('qVersoes').addEventListener('click', async e => {
+    const b = e.target.closest('[data-repor]'); if (!b) return;
+    if (!confirm('Repor esta versão? A configuração atual também fica guardada, por isso pode voltar atrás.')) return;
+    try { await api('repor', { id: b.dataset.repor }); toast('↩️ Versão reposta · ecrãs atualizados'); cfg = null; carregarEquipa(); } catch (er) { toast(er.message, true); }
+  });
+
+  // ---------- Comparar lojas
+  async function carregarComparacao() {
+    const forn = EU?.papel === 'fornecedor';
+    $('lTit').textContent = 'Lojas'; $('lSub').textContent = forn ? 'Todas as lojas geridas nesta instalação' : 'As suas lojas: comparar, duplicar e manter iguais';
+    const d = await api(`/api/comparar?dias=${$('lDias').value}`);
+    $('lCmpCard').hidden = d.length < 2;
+    if (d.length < 2) return;
+    const melhor = (k, menor) => { const v = d.map(x => x[k]).filter(x => x); return v.length ? (menor ? Math.min(...v) : Math.max(...v)) : null; };
+    const pior = (k, menor) => { const v = d.map(x => x[k]).filter(x => x); return v.length > 1 ? (menor ? Math.max(...v) : Math.min(...v)) : null; };
+    const cls = (x, k, menor) => (x[k] && x[k] === melhor(k, menor) ? 'melhor' : x[k] && x[k] === pior(k, menor) ? 'pior' : '');
+    $('lCmp').innerHTML = d.map(x => { const v = x.atendidasAnt ? Math.round((x.atendidas - x.atendidasAnt) / x.atendidasAnt * 100) : null;
+      return `<tr><td><span class="dot" style="background:${esc(x.corMarca)};margin-right:6px"></span><b><a href="?loja=${encodeURIComponent(x.id)}#painel">${esc(x.nome)}</a></b></td>
+      <td>${x.aberta ? `${x.emEspera} em espera` : '<span class="muted">fechada</span>'}</td><td class="${cls(x, 'atendidas')}">${x.atendidas}</td>
+      <td>${v == null ? '—' : `<span style="color:${v >= 0 ? '#15803d' : '#b91c1c'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</span>`}</td>
+      <td class="${cls(x, 'esperaMedia', true)}">${fmtTempo(x.esperaMedia)}</td><td>${fmtTempo(x.esperaMax)}</td><td class="${cls(x, 'atendMedio', true)}">${fmtTempo(x.atendMedio)}</td>
+      <td class="${cls(x, 'satisfacao')}">${x.satisfacao ? '★ ' + x.satisfacao.toFixed(1) : '—'}</td><td>${x.ausentes}</td>
+      <td>${x.ecras ? `${x.ecrasLigados}/${x.ecras} ligados` : '—'}</td></tr>`; }).join('');
+  }
+  $('lDias').onchange = carregarComparacao;
+  // ---------- Duplicar loja e copiar configurações
+  const PARTES = [['marca', 'Marca (cor, logótipo, mensagem)'], ['kiosk', 'Kiosk (design)'], ['tvs', 'TVs (configuração dos ecrãs)'], ['conteudos', 'Conteúdos das TVs'],
+    ['atendimento', 'Filas, balcões e regras'], ['horario', 'Horário'], ['alertas', 'Alertas'], ['avisos', 'Textos dos avisos SMS/WhatsApp']];
+  const fecharML = () => $('mLoja').classList.remove('on');
+  $('mLoja').onclick = e => { if (e.target === $('mLoja')) fecharML(); };
+  const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  $('bDuplicar').onclick = () => {
+    const nome = est?.loja?.nome || '';
+    $('mLojaC').innerHTML = `<h3>⧉ Duplicar "${esc(nome)}"</h3><p class="muted" style="font-size:13.5px;margin:-4px 0 14px">A loja nova fica com tudo igual: marca, kiosk, TVs, conteúdos, filas, balcões, horário e alertas. Os utilizadores desta loja também ficam com acesso. Depois é só ativar os equipamentos da loja nova.</p>
+      <div class="form" style="grid-template-columns:1fr 1fr"><div><label class="lbl">Nome da loja nova</label><input id="dNome" value="${esc(nome)} 2"></div><div><label class="lbl">Identificador</label><input id="dId" value="${esc(slug(nome + ' 2'))}"></div></div>
+      <div class="bts"><button class="btn ghost" id="dCancel">Cancelar</button><button class="btn" id="dOk">Duplicar</button></div>`;
+    $('mLoja').classList.add('on');
+    $('dNome').oninput = () => { $('dId').value = slug($('dNome').value); };
+    $('dCancel').onclick = fecharML;
+    $('dOk').onclick = async () => {
+      try { const r = await api(`/api/lojas/${encodeURIComponent(LOJA)}/duplicar`, { nome: $('dNome').value, id: $('dId').value });
+        fecharML(); toast('✓ Loja criada'); setTimeout(() => { location.href = `?loja=${encodeURIComponent(r.id)}#painel`; }, 700); } catch (e) { toast(e.message, true); }
+    };
+  };
+  $('bCopiar').onclick = async () => {
+    const lojas = await (await fetch('/api/lojas')).json(), outras = lojas.filter(l => l.id !== LOJA);
+    if (!outras.length) return toast('Ainda não há outras lojas. Use "Duplicar esta loja" para criar uma igual.', true);
+    $('mLojaC').innerHTML = `<h3>⇉ Copiar de "${esc(est?.loja?.nome || '')}" para…</h3>
+      <label class="lbl">Lojas de destino</label><div class="chkl">${outras.map(l => `<label><input type="checkbox" data-dest="${esc(l.id)}"> ${esc(l.nome)}</label>`).join('')}</div>
+      <label class="lbl">O que copiar</label><div class="chkl">${PARTES.map(([k, n], i) => `<label><input type="checkbox" data-parte="${k}" ${['marca', 'kiosk', 'tvs', 'conteudos'].includes(k) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+      <p class="muted" style="font-size:12.5px">O que estava nas lojas de destino fica guardado em "Versões anteriores", para poder desfazer. As senhas e as estatísticas não são copiadas.</p>
+      <div class="bts"><button class="btn ghost" id="cCancel">Cancelar</button><button class="btn" id="cOk">Copiar</button></div>`;
+    $('mLoja').classList.add('on'); $('cCancel').onclick = fecharML;
+    $('cOk').onclick = async () => {
+      const destinos = [...$('mLojaC').querySelectorAll('[data-dest]:checked')].map(x => x.dataset.dest), partes = [...$('mLojaC').querySelectorAll('[data-parte]:checked')].map(x => x.dataset.parte);
+      if (!destinos.length) return toast('Escolha pelo menos uma loja', true);
+      try { const r = await api(`/api/lojas/${encodeURIComponent(LOJA)}/copiar`, { destinos, partes }); fecharML(); toast(`✓ Copiado para ${r.copiadas} loja${r.copiadas > 1 ? 's' : ''} · ecrãs atualizados`); } catch (e) { toast(e.message, true); }
+    };
+  };
+
+  // ---------- Design do kiosk (editor arrastar e largar)
+  let kOri = 'v', kGT, kSel = null;
+  const K_NOMES = { logo: ['🏷️', 'Logótipo'], nome: ['🔤', 'Nome da loja'], relogio: ['🕐', 'Relógio'], texto: ['📝', 'Texto'], imagem: ['🖼️', 'Imagem'], servicos: ['🎫', 'Botões dos serviços'], rodape: ['📱', 'Rodapé'] };
+  const kLista = () => cfg.kiosk.layouts[kOri];
+  const kEl = id => kLista().find(x => x.id === id);
+  async function carregarKdesign() {
+    cfg = await api('config'); kOri = (() => { try { return localStorage.getItem('vez:kori') || 'v'; } catch { return 'v'; } })();
+    $('kAbrir').href = `/kiosk?loja=${encodeURIComponent(LOJA)}&preview=1`;
+    renderKOri(); renderKForm(); renderKPainel(); renderKEstilos(); kPainel('estilo');
+    const url = `/kiosk?loja=${encodeURIComponent(LOJA)}&preview=1&editar=1`;
+    if ($('kFrame').dataset.src !== url) { $('kFrame').src = url; $('kFrame').dataset.src = url; }
+    $('kFrame').onload = () => { escalarK(); setTimeout(enviarPrevK, 300); };
+  }
+  function renderKOri() {
+    $('kEcra').classList.toggle('v', kOri === 'v');
+    [...$('kOri').children].forEach(b => b.classList.toggle('on', b.dataset.ori === kOri)); escalarK();
+  }
+  function escalarK() { const w = $('kEcra').clientWidth; if (w) $('kFrame').style.transform = `scale(${w / (kOri === 'v' ? 1080 : 1920)})`; }
+  window.addEventListener('resize', escalarK);
+  $('kOri').onclick = e => { const b = e.target.closest('[data-ori]'); if (!b) return; kOri = b.dataset.ori; kSel = null; try { localStorage.setItem('vez:kori', kOri); } catch {} renderKOri(); renderKPainel(); setTimeout(() => { escalarK(); enviarPrevK(); }, 50); };
+  const enviarPrevK = () => $('kFrame').contentWindow?.postMessage({ vezKiosk: cfg.kiosk, sel: kSel }, '*');
+  // Mensagens do editor (dentro do iframe)
+  window.addEventListener('message', ev => {
+    const d = ev.data || {};
+    if ('vezKSel' in d) { kSel = d.vezKSel; renderKPainel(); if (kSel) kPainel('elementos'); }
+    if (d.vezKEdit) { const el = cfg.kiosk.layouts[d.vezKEdit.ori]?.find(x => x.id === d.vezKEdit.id); if (el) { Object.assign(el, { x: d.vezKEdit.x, y: d.vezKEdit.y, w: d.vezKEdit.w, h: d.vezKEdit.h, tam: d.vezKEdit.tam }); guardarK(false, false); renderKSel(); } }
+  });
+  function renderKPainel() { renderKSel(); renderKCamadas(); }
+  function kPainel(q) { $('kpEstilo').style.display = q === 'estilo' ? 'flex' : 'none'; $('kpElem').style.display = q === 'elementos' ? 'flex' : 'none';
+    [...$('kPtabs').children].forEach(b => b.classList.toggle('on', b.dataset.kp === q)); }
+  $('kPtabs').onclick = e => { const b = e.target.closest('[data-kp]'); if (b) kPainel(b.dataset.kp); };
+  // Estilos prontos: um clique muda fundo, tema e botões (a disposição dos elementos mantém-se)
+  const K_ESTILOS = [
+    ['escuro', 'Escuro elegante', { fundo: 'marca', tema: 'escuro', botoes: 'vidro' }, () => `background:radial-gradient(120% 80% at 50% -10%, ${cfg.corMarca}aa, transparent 60%), #07090f`, 'rgba(255,255,255,.16)'],
+    ['claro', 'Claro e limpo', { fundo: 'cor', corFundo: '#f4f5f8', tema: 'claro', botoes: 'claro' }, () => 'background:#f4f5f8', '#ffffff'],
+    ['marca', 'Cor da marca', { fundo: 'cor', tema: 'escuro', botoes: 'claro' }, () => `background:${cfg.corMarca}`, '#ffffff'],
+    ['solido', 'Botões coloridos', { fundo: 'cor', corFundo: '#0b0f18', tema: 'escuro', botoes: 'solido' }, () => 'background:#0b0f18', null],
+    ['contorno', 'Minimalista', { fundo: 'cor', corFundo: '#ffffff', tema: 'claro', botoes: 'contorno' }, () => 'background:#fff;outline:1px solid #e6e9ef', null],
+    ['imagem', 'Imagem de fundo', { fundo: 'imagem', tema: 'escuro', botoes: 'vidro', escurecer: 50 }, () => cfg.kiosk.imagem ? `background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('${cfg.kiosk.imagem}')` : 'background:repeating-linear-gradient(45deg,#dfe3ea 0 8px,#eef0f4 8px 16px)', 'rgba(255,255,255,.2)'],
+  ];
+  function renderKEstilos() {
+    const cores = cfg.filas.slice(0, 3).map(f => f.cor);
+    $('kEstilos').innerHTML = `<h3>Estilos prontos</h3><div class="estilos">${K_ESTILOS.map(([id, nome, , bg, botao]) => `<button class="estilo" data-kest="${id}">
+      <div class="mini" style="${esc(bg())}">${cores.map(c => `<i style="${id === 'contorno' ? `border:1.5px solid ${esc(c)}` : `background:${botao || esc(c)}`}"></i>`).join('')}</div><b>${nome}</b></button>`).join('')}</div>`;
+  }
+  $('kEstilos').addEventListener('click', e => {
+    const b = e.target.closest('[data-kest]'); if (!b) return;
+    const [id, , v] = K_ESTILOS.find(x => x[0] === b.dataset.kest);
+    Object.assign(cfg.kiosk, v); if (id === 'marca') cfg.kiosk.corFundo = cfg.corMarca;
+    if (id === 'imagem' && !cfg.kiosk.imagem) { renderKForm(); return $('kImgF').click(); }
+    guardarK(); toast('Estilo aplicado');
+  });
+  function renderKCamadas() {
+    const l = kLista();
+    $('kCamadas').innerHTML = `<h3>Elementos <span class="pill">${kOri === 'v' ? 'vertical' : 'horizontal'}</span></h3>` + l.map((el, i) => {
+      const [ic, nm] = K_NOMES[el.tipo] || ['•', el.tipo];
+      const nome = el.tipo === 'texto' ? (el.texto.split('\n')[0] || 'Texto') : nm;
+      return `<div class="camada ${el.id === kSel ? 'on' : ''} ${el.visivel ? '' : 'oculto'}" data-kc="${esc(el.id)}"><span class="ic">${ic}</span><span class="nm">${esc(nome)}</span>
+        <button data-kvis="${esc(el.id)}" title="${el.visivel ? 'Esconder' : 'Mostrar'}">${el.visivel ? '👁' : '🚫'}</button>
+        <button data-kz="${i}" data-d="1" title="Para a frente" ${i === l.length - 1 ? 'disabled' : ''}>⬆</button><button data-kz="${i}" data-d="-1" title="Para trás" ${i === 0 ? 'disabled' : ''}>⬇</button></div>`;
+    }).reverse().join('');
+  }
+  function renderKSel() {
+    const el = kSel && kEl(kSel);
+    if (!el) { $('kSel').innerHTML = '<h3>Elemento</h3><p class="muted" style="font-size:13.5px">Clique num elemento no ecrã (ou na lista) para o mover, mudar o tamanho, a cor ou o texto.</p>'; return; }
+    const [ic, nm] = K_NOMES[el.tipo];
+    const num = (k, v, min, max, passo, suf) => `<div style="display:flex;align-items:center;gap:8px"><input type="range" min="${min}" max="${max}" step="${passo}" data-ke="${k}" value="${v}" style="width:120px"><span class="val" data-kev="${k}">${v}${suf}</span></div>`;
+    const seg = (k, v, ops) => `<div class="seg">${ops.map(([val, t]) => `<button data-kes="${k}" data-v="${val}" class="${String(v) === String(val) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    const texto = ['nome', 'relogio', 'texto', 'rodape'].includes(el.tipo);
+    $('kSel').innerHTML = `<h3>${ic} ${nm}</h3>
+      ${el.tipo === 'texto' ? `<textarea data-ke="texto" maxlength="300">${esc(el.texto)}</textarea>` : ''}
+      ${el.tipo === 'nome' ? `<p class="muted" style="font-size:12.5px">Mostra o nome da loja (Aparência → Marca).</p>` : ''}
+      ${el.tipo === 'logo' ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><label class="btn ghost sm" for="kLogoF">${cfg.logo ? 'Trocar logótipo' : 'Carregar logótipo'}</label><input type="file" id="kLogoF" accept="image/*" hidden></div>` : ''}
+      ${el.tipo === 'imagem' ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><label class="btn ghost sm" for="kImgElF">${el.url ? 'Trocar imagem' : 'Carregar imagem'}</label><input type="file" id="kImgElF" accept="image/*" hidden></div>
+        ${campo('Ajuste', '', seg('ajuste', el.ajuste, [['contain', 'Inteira'], ['cover', 'Preencher']]))}
+        ${campo('Cantos arredondados', '', num('raio', el.raio, 0, 50, 1, 'px'))}` : ''}
+      ${texto ? `${campo('Tamanho da letra', '', num('tam', el.tam, 0.4, 12, 0.1, ''))}
+        ${campo('Espessura', '', seg('peso', el.peso, [[400, 'Normal'], [700, 'Negrito'], [900, 'Extra']]))}
+        ${campo('Cor', el.cor ? '' : 'Automática (tema)', `<div style="display:flex;gap:6px;align-items:center"><input type="color" data-ke="cor" value="${el.cor || '#ffffff'}" style="width:46px">${el.cor ? '<button class="btn line sm" data-kauto>Auto</button>' : ''}</div>`)}` : ''}
+      ${el.tipo === 'servicos' ? `${campo('Tamanho dos botões', '', num('tam', el.tam, 40, 200, 5, '%'))}
+        ${campo('Colunas', '', seg('colunas', el.colunas, [['auto', 'Auto'], ['1', '1'], ['2', '2'], ['3', '3']]))}` : ''}
+      ${el.tipo !== 'logo' && el.tipo !== 'imagem' ? campo('Alinhamento', '', seg('alinhar', el.alinhar, [['esquerda', '⇤'], ['centro', '↔'], ['direita', '⇥']])) : ''}
+      ${campo('Transparência', '', num('opacidade', el.opacidade, 5, 100, 5, '%'))}
+      ${campo('Posição e tamanho', `x ${el.x}% · y ${el.y}% · ${el.w}×${el.h}%`, `<button class="btn line sm" data-kcentrar>Centrar</button>`)}
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" data-kvis="${esc(el.id)}">${el.visivel ? '🚫 Esconder' : '👁 Mostrar'}</button>
+        ${['texto', 'imagem'].includes(el.tipo) ? `<button class="btn line sm" data-kdup>Duplicar</button><button class="btn line sm" data-kdel style="color:var(--err)">Apagar</button>` : ''}</div>`;
+  }
+  const kAtualizar = (rerender = true) => { if (rerender) renderKPainel(); guardarK(false); };
+  $('kSel').addEventListener('input', e => {
+    const el = kEl(kSel), k = e.target.dataset.ke; if (!el || !k) return;
+    el[k] = e.target.type === 'range' ? +e.target.value : e.target.value;
+    const v = $('kSel').querySelector(`[data-kev="${k}"]`); if (v) v.textContent = e.target.value + ({ raio: 'px', tam: el.tipo === 'servicos' ? '%' : '', opacidade: '%' }[k] || '');
+    if (k === 'texto') renderKCamadas();
+    guardarK(false);
+  });
+  $('kSel').addEventListener('click', e => {
+    const el = kEl(kSel); if (!el) return; const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.kes) { el[b.dataset.kes] = b.dataset.kes === 'peso' ? +b.dataset.v : b.dataset.v; return kAtualizar(); }
+    if (b.hasAttribute('data-kauto')) { el.cor = ''; return kAtualizar(); }
+    if (b.hasAttribute('data-kcentrar')) { el.x = Math.round((50 - el.w / 2) * 10) / 10; return kAtualizar(); }
+    if (b.hasAttribute('data-kdel')) { cfg.kiosk.layouts[kOri] = kLista().filter(x => x !== el); kSel = null; return kAtualizar(); }
+    if (b.hasAttribute('data-kdup')) { const n = { ...el, id: 'el' + Date.now().toString(36), x: el.x + 3, y: el.y + 3 }; kLista().push(n); kSel = n.id; return kAtualizar(); }
+  });
+  $('kSel').addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const d = await otimizarImagem(f);
+      if (e.target.id === 'kLogoF') { cfg.logo = (await api('logo', { nome: d.nome, dados: await b64(d.blob) })).logo; toast('Logótipo atualizado'); setTimeout(enviarPrevK, 400); }
+      else { kEl(kSel).url = (await api('kiosk-imagem', { nome: d.nome, dados: await b64(d.blob) })).url; kAtualizar(); }
+    } catch (er) { toast(er.message, true); }
+  });
+  $('kCamadas').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.kvis) { const el = kEl(b.dataset.kvis); el.visivel = !el.visivel; return kAtualizar(); }
+    if (b?.dataset.kz) { const l = kLista(), i = +b.dataset.kz, j = i + +b.dataset.d; [l[i], l[j]] = [l[j], l[i]]; return kAtualizar(); }
+    const c = e.target.closest('[data-kc]'); if (c) { kSel = c.dataset.kc; renderKPainel(); enviarPrevK(); }
+  });
+  $('kSel').addEventListener('click', e => { const b = e.target.closest('[data-kvis]'); if (b) { const el = kEl(b.dataset.kvis); el.visivel = !el.visivel; kAtualizar(); } });
+  $('kAddTexto').onclick = () => { const n = { id: 'el' + Date.now().toString(36), tipo: 'texto', texto: 'Novo texto', x: 20, y: 40, w: 60, h: 6, tam: kOri === 'v' ? 2.2 : 4, peso: 700, alinhar: 'centro', visivel: true, cor: '', opacidade: 100, url: '', ajuste: 'contain', raio: 0, colunas: 'auto' }; kLista().push(n); kSel = n.id; kAtualizar(); };
+  $('kAddImg').onclick = () => $('kAddImgF').click();
+  $('kAddImgF').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    try { const d = await otimizarImagem(f); const { url } = await api('kiosk-imagem', { nome: d.nome, dados: await b64(d.blob) });
+      const prop = d.largura && d.altura ? d.altura / d.largura : 1, w = 40, h = Math.min(60, w * prop * (kOri === 'v' ? 1080 / 1920 : 1920 / 1080));
+      const n = { id: 'el' + Date.now().toString(36), tipo: 'imagem', url, x: 30, y: 35, w, h: Math.round(h * 10) / 10, tam: 2, peso: 400, alinhar: 'centro', visivel: true, cor: '', opacidade: 100, texto: '', ajuste: 'contain', raio: 0, colunas: 'auto' };
+      kLista().push(n); kSel = n.id; kAtualizar(); } catch (er) { toast(er.message, true); }
+  };
+  $('kRepor').onclick = async () => {
+    if (!confirm(`Repor a disposição ${kOri === 'v' ? 'vertical' : 'horizontal'} original? Os elementos que acrescentou nesta disposição são apagados.`)) return;
+    try { const r = await api('config', { kiosk: { layouts: { ...cfg.kiosk.layouts, [kOri]: null } } }); cfg.kiosk = r.kiosk; kSel = null; renderKPainel(); enviarPrevK(); } catch (er) { toast(er.message, true); }
+  };
+  function renderKForm() {
+    const k = cfg.kiosk;
+    const kseg = (key, v, ops) => `<div class="seg">${ops.map(([val, txt]) => `<button data-kseg="${key}" data-v="${val}" class="${String(v) === String(val) ? 'on' : ''}">${txt}</button>`).join('')}</div>`;
+    const ksw = (key, v) => `<label class="switch"><input type="checkbox" data-kk="${key}" ${v ? 'checked' : ''}><span></span></label>`;
+    const kr = (key, v, min, max, suf) => `<div style="display:flex;align-items:center;gap:10px"><input type="range" min="${min}" max="${max}" data-kk="${key}" value="${v}"><span class="val" data-kval="${key}">${v}${suf}</span></div>`;
+    const marca = cfg.corMarca || '#ff5a1f';
+    $('kForm').innerHTML = `
+      <div class="card kform"><h3>${icone('imagem')} Fundo</h3>
+        <div class="kfundos">
+          <button class="kfundo ${k.fundo === 'marca' ? 'on' : ''}" data-kseg="fundo" data-v="marca"><i style="background:radial-gradient(120% 80% at 50% -10%, ${esc(marca)}aa, transparent 60%), ${k.tema === 'claro' ? '#f6f7f9' : '#07090f'}"></i>Cor da marca</button>
+          <button class="kfundo ${k.fundo === 'cor' ? 'on' : ''}" data-kseg="fundo" data-v="cor"><i style="background:${esc(k.corFundo)}"></i>Cor lisa</button>
+          <button class="kfundo ${k.fundo === 'imagem' ? 'on' : ''}" data-kseg="fundo" data-v="imagem"><i style="${k.imagem ? `background-image:url('${esc(k.imagem)}')` : 'background:repeating-linear-gradient(45deg,var(--surface-2) 0 8px,transparent 8px 16px)'}"></i>Imagem</button>
+        </div>
+        ${k.fundo === 'cor' ? `<div class="campo"><div><b>Cor do fundo</b></div><input type="color" data-kk="corFundo" value="${esc(k.corFundo)}" style="width:60px"></div>` : ''}
+        ${k.fundo === 'imagem' ? `<div class="kimg">${k.imagem ? `<div class="mini" style="background-image:url('${esc(k.imagem)}')"></div>` : ''}
+            <label class="btn ghost sm" for="kImgF">${k.imagem ? 'Trocar imagem' : 'Carregar imagem'}</label><input type="file" id="kImgF" accept="image/*" hidden>
+            <span class="muted" style="font-size:12.5px">Ideal: 1080×1920 (vertical) ou 1920×1080. É otimizada automaticamente e cobre o ecrã todo.</span></div>
+          ${campo('Escurecer / clarear a imagem', 'Para o texto e os botões se lerem bem por cima', kr('escurecer', k.escurecer, 0, 90, '%'))}
+          ${campo('Desfocar a imagem', '', kr('desfocar', k.desfocar, 0, 20, 'px'))}` : ''}
+        ${campo('Tema', 'Textos claros sobre fundo escuro, ou escuros sobre fundo claro', kseg('tema', k.tema, [['escuro', '🌙 Escuro'], ['claro', '☀️ Claro']]))}
+      </div>
+      <div class="card kform"><h3>${icone('senha')} Botões dos serviços</h3>
+        ${campo('Estilo', '', kseg('botoes', k.botoes, [['vidro', 'Vidro'], ['solido', 'Cor da fila'], ['claro', 'Branco'], ['contorno', 'Contorno']]))}
+        ${campo('Descrição de cada serviço', '', ksw('mostrarDescricao', k.mostrarDescricao))}
+        ${campo('Pessoas em espera', '', ksw('mostrarEspera', k.mostrarEspera))}
+        ${campo('Tempo estimado', '', ksw('mostrarTempo', k.mostrarTempo))}
+        <p class="muted" style="font-size:12.5px;margin-top:8px">Tamanho, colunas e alinhamento: clique nos botões no ecrã acima.</p>
+      </div>`;
+  }
+  function guardarK(rerender = true, enviar = true) {
+    if (rerender) renderKForm();
+    if (enviar) enviarPrevK();
+    $('kGuardado').innerHTML = '<span class="spin" style="width:12px;height:12px;border-width:2px"></span> A guardar…';
+    clearTimeout(kGT); kGT = setTimeout(async () => {
+      try { const r = await api('config', { kiosk: cfg.kiosk }); cfg.kiosk = r.kiosk; renderKCamadas(); $('kGuardado').innerHTML = `${icone('check')} Guardado · kiosk atualizado`; }
+      catch (e) { $('kGuardado').textContent = ''; toast(e.message, true); }
+    }, 600);
+  }
+  $('kForm').addEventListener('click', e => {
+    const b = e.target.closest('[data-kseg]'); if (!b) return;
+    cfg.kiosk[b.dataset.kseg] = b.dataset.v;
+    if (b.dataset.kseg === 'fundo' && b.dataset.v === 'imagem' && !cfg.kiosk.imagem) { renderKForm(); return $('kImgF').click(); }
+    guardarK();
+  });
+  $('kForm').addEventListener('input', e => {
+    const key = e.target.dataset.kk; if (!key || e.target.type === 'checkbox' || e.target.type === 'file') return;
+    cfg.kiosk[key] = e.target.type === 'range' ? +e.target.value : e.target.value;
+    const v = $('kForm').querySelector(`[data-kval="${key}"]`); if (v) v.textContent = e.target.value + (key === 'desfocar' ? 'px' : '%');
+    guardarK(false);
+  });
+  $('kForm').addEventListener('change', async e => {
+    if (e.target.id === 'kImgF') {
+      const f = e.target.files[0]; if (!f) return;
+      $('kGuardado').innerHTML = '<span class="spin" style="width:12px;height:12px;border-width:2px"></span> A otimizar a imagem…';
+      try { const d = await otimizarImagem(f); const r = await api('kiosk-fundo', { nome: d.nome, dados: await b64(d.blob) }); cfg.kiosk = r.kiosk; renderKForm(); enviarPrevK();
+        $('kGuardado').innerHTML = `${icone('check')} Imagem de fundo aplicada`; }
+      catch (er) { $('kGuardado').textContent = ''; toast(er.message, true); }
+      return;
+    }
+    const key = e.target.dataset.kk; if (key && e.target.type === 'checkbox') { cfg.kiosk[key] = e.target.checked; guardarK(); }
+    if (key === 'corFundo') guardarK();
+  });
+
+  // ---------- Ecrãs TV
+  let tvSel = null, tvGT;
+  const LAYOUTS = [
+    ['dividido', 'Conteúdos + senhas', '<svg viewBox="0 0 64 36"><rect width="64" height="36" fill="#1a2030"/><rect width="40" height="29" fill="#3b4560"/><rect x="40" width="24" height="10" fill="var(--brand)"/><rect x="0" y="29" width="64" height="7" fill="#232a3a"/></svg>'],
+    ['senhas', 'Só senhas', '<svg viewBox="0 0 64 36"><rect width="64" height="36" fill="#1a2030"/><rect width="29" height="29" fill="var(--brand)"/><rect x="32" y="4" width="13" height="5" rx="1" fill="#3b4560"/><rect x="48" y="4" width="13" height="5" rx="1" fill="#3b4560"/><rect x="32" y="13" width="13" height="5" rx="1" fill="#3b4560"/><rect x="48" y="13" width="13" height="5" rx="1" fill="#3b4560"/><rect x="0" y="29" width="64" height="7" fill="#232a3a"/></svg>'],
+    ['conteudos', 'Conteúdos em ecrã inteiro', '<svg viewBox="0 0 64 36"><rect width="64" height="36" fill="#3b4560"/><rect x="44" y="3" width="17" height="12" rx="2" fill="var(--brand)"/><rect x="0" y="29" width="64" height="7" fill="#232a3a"/></svg>'],
+    ['sinalizacao', 'Só conteúdos (sem senhas)', '<svg viewBox="0 0 64 36"><rect width="64" height="36" fill="#3b4560"/><circle cx="32" cy="18" r="7" fill="none" stroke="#6f7a8f" stroke-width="2"/><path d="M30 15l5 3-5 3z" fill="#6f7a8f"/></svg>'],
+  ];
+  async function carregarEcras() {
+    cfg = await api('config');
+    if (!tvSel || !cfg.tvs.find(t => t.id === tvSel)) tvSel = cfg.tvs[0].id;
+    renderTvTabs(); renderTvForm(); carregarFrame();
+  }
+  const tvAtual = () => cfg.tvs.find(t => t.id === tvSel);
+  function renderTvTabs(e = est) {
+    const on = e?.tvsOnline || {};
+    const quando = v => { if (!v) return 'nunca ligada'; const m = Math.round((Date.now() - v) / 60000); return m < 1 ? 'agora mesmo' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
+    const n = cfg.tvs.filter(t => on[t.id]?.online).length;
+    $('tvTabs').innerHTML = cfg.tvs.map(t => { const o = on[t.id] || {};
+      return `<button class="tvtab ${t.id === tvSel ? 'on' : ''}" data-tv="${esc(t.id)}" title="${o.online ? 'Ligada' : 'Desligada · última ligação ' + quando(o.visto)}"><span class="on-dot ${o.online ? 'on' : ''}"></span>${esc(t.nome)}<small>${o.online ? 'ligada' : 'desligada'}</small></button>`; }).join('')
+      + `<span class="tvresumo">${n} de ${cfg.tvs.length} TV${cfg.tvs.length > 1 ? 's' : ''} ligada${n === 1 ? '' : 's'} agora</span>`;
+  }
+  function carregarFrame() {
+    const t = tvAtual(), url = `/tv?loja=${LOJA}&tv=${encodeURIComponent(t.id)}`;
+    if ($('tvFrame').dataset.src !== url) { $('tvFrame').src = url + '&preview=1&semRodar=1'; $('tvFrame').dataset.src = url; }
+    $('tvUrl').textContent = 'Para ligar uma TV: abra ' + (est?.urlPublica || location.origin) + '/player na TV e ative o código que aparece.';
+    $('bAbrirEsta').href = url + '&preview=1'; escalarFrame();
+  }
+  // Pré-visualização: TV na vertical aparece em pé (1080×1920)
+  function escalarFrame() {
+    const v = ((cfg && cfg.tvs && tvAtual()?.orientacao) || 'horizontal') !== 'horizontal', f = $('tvFrame'), ec = $('tvEcra');
+    ec.classList.toggle('vertical', v); f.style.width = v ? '1080px' : '1920px'; f.style.height = v ? '1920px' : '1080px';
+    f.style.transform = `scale(${ec.clientWidth / (v ? 1080 : 1920)})`;
+  }
+  new ResizeObserver(escalarFrame).observe($('tvEcra'));
+  $('bTestar').innerHTML = `${icone('sino')} Testar chamada`; $('bAbrirEsta').innerHTML = `${icone('externo')} Pré-visualizar em ecrã inteiro`;
+  $('bTestar').onclick = () => {
+    const t = tvAtual(), f = cfg.filas.find(x => !t.filas.length || t.filas.includes(x.id)) || cfg.filas[0];
+    $('tvFrame').contentWindow.postMessage({ vezTeste: { codigo: f.prefixo + '123', fila: f.id, balcaoNome: cfg.balcoes[0]?.nome || 'Balcão 1' } }, '*');
+    if (t.voz) { if (t.som) chime(); setTimeout(() => ouvirExemplo(t, f), t.som ? 1000 : 0); }
+  };
+  function ouvirExemplo(t, f) {
+    f = f || cfg.filas.find(x => !t.filas.length || t.filas.includes(x.id)) || cfg.filas[0];
+    const c = { codigo: f.prefixo + '012', balcaoNome: cfg.balcoes[0]?.nome || 'Balcão 1' }, txt = textoVoz(t, c, f.nome), op = { genero: t.vozGenero, velocidade: t.vozVelocidade };
+    if (t.vozTipo !== 'aparelho' && est?.loja?.vozOnline) falarOnline(LOJA, txt, op); else falar(txt, op);
+  }
+  $('tvForm').addEventListener('click', e => { if (e.target.closest('#bOuvirVoz')) ouvirExemplo(tvAtual()); });
+
+  const sw = (k, v) => `<label class="switch"><input type="checkbox" data-tk="${k}" ${v ? 'checked' : ''}><span></span></label>`;
+  const campo = (titulo, desc, ctrl, sub) => `<div class="campo ${sub ? 'sub' : ''}"><div><b>${titulo}</b>${desc ? `<span>${desc}</span>` : ''}</div>${ctrl}</div>`;
+  const range = (k, v, min, max, suf) => `<div style="display:flex;align-items:center;gap:10px"><input type="range" min="${min}" max="${max}" data-tk="${k}" value="${v}"><span class="val" data-val="${k}">${v}${suf}</span></div>`;
+  const seg = (k, v, ops) => `<div class="seg">${ops.map(([val, txt]) => `<button data-tseg="${k}" data-v="${val}" class="${v === val ? 'on' : ''}">${txt}</button>`).join('')}</div>`;
+  let tvAba = 'ecra';
+  // Tamanho em píxeis da zona de conteúdos de uma TV Full HD (para o cliente fazer as imagens à medida)
+  function tamanhoZona(t) {
+    const base = t.layout !== 'sinalizacao' && (t.mostrarFilas || t.mostrarQr || t.mostrarRelogio) ? 162 : 0, faixa = t.faixa && t.faixa.tipo !== 'nenhuma' ? 70 : 0;
+    const w = t.layout === 'dividido' ? Math.round(1920 * (1 - t.largura / 100)) : 1920;
+    return [w, 1080 - base - faixa];
+  }
+  function renderTvForm() {
+    const t = tvAtual(), sinal = t.layout === 'sinalizacao';
+    $('bTestar').hidden = sinal;
+    const filasHtml = cfg.filas.map(f => `<button class="fchip ${t.filas.includes(f.id) ? 'on' : ''}" style="--c:${esc(f.cor)}" data-tfila="${esc(f.id)}"><span class="dot" style="background:${esc(f.cor)}"></span>${esc(f.nome)}</button>`).join('');
+    const abas = [['ecra', 'Ecrã'], ['info', 'Mostrar']].concat(sinal ? [] : [['chamada', 'Chamada']]).concat([['extras', 'Faixa e canto']]).concat(t.layout !== 'senhas' ? [['conteudos', 'Conteúdos']] : []);
+    if (!abas.some(a => a[0] === tvAba)) tvAba = 'ecra';
+    const ABAS = {
+      ecra: `      <div class="card"><h3>${icone('tv')} Esta TV</h3>
+        ${campo('Mostra', '', `<div class="seg">${[['senhas', '🎫 Senhas'], ['conteudos', '📺 Só conteúdos']].map(([id, n]) => `<button data-tvtipo="${id}" class="${(id === 'conteudos') === sinal ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
+        ${campo('Nome desta TV', 'Ex.: Sala de espera, Oficina', `<input data-tk="nome" value="${esc(t.nome)}" style="width:200px">`)}
+        ${campo('Posição do ecrã', 'Vertical: conteúdos em cima e senhas em baixo. Se a TV não roda a imagem nas definições, escolha "rodar" e o Vez roda tudo.', `<select data-tk="orientacao" style="width:220px">${[['horizontal', '▭ Horizontal'], ['vertical', '▯ Vertical (TV já rodada)'], ['rodar90', '▯ Vertical · rodar ↻'], ['rodar270', '▯ Vertical · rodar ↺']].map(([v, n]) => `<option value="${v}" ${(t.orientacao || 'horizontal') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+        ${sinal ? '' : `${campo('Filas mostradas', 'Nenhuma marcada = todas as filas', '')}<div class="fchips" style="padding-bottom:12px">${filasHtml}</div>`}
+        ${cfg.tvs.length > 1 ? `<button class="btn line sm" id="bApagarTv" style="margin-top:6px">${icone('x')} Apagar esta TV</button>` : ''}
+      </div>
+      ${sinal ? '' : `<div class="card"><h3>${icone('painel')} Disposição</h3>
+        <div class="layouts">${LAYOUTS.filter(l => l[0] !== 'sinalizacao').map(([id, n, svg]) => `<button class="lay ${t.layout === id ? 'on' : ''}" data-tseg="layout" data-v="${id}">${svg}${n}</button>`).join('')}</div>
+        ${campo('Lado do painel de senhas', '', seg('lado', t.lado, [['esquerda', '◧ Esquerda'], ['direita', 'Direita ◨']]))}
+        ${!sinal && t.layout !== 'senhas' ? campo('Largura do painel', '% da largura do ecrã', range('largura', t.largura, 25, 50, '%')) : ''}
+        ${campo('Tema do painel', '', seg('tema', t.tema, [['escuro', '🌙 Escuro'], ['claro', '☀️ Claro']]))}
+      </div>`}
+`,
+      info: `      <div class="card"><h3>${icone('check')} O que mostrar</h3>
+        ${sinal ? `
+        ${campo('Relógio e data', 'No canto superior', sw('mostrarRelogio', t.mostrarRelogio))}
+        ${campo('Mensagem da loja', 'Rodapé animado', sw('mostrarMensagem', t.mostrarMensagem))}
+        ${campo('Nome e logótipo', '', sw('mostrarMarca', t.mostrarMarca))}` : `
+        ${campo('Balcão', 'Ex.: "→ Balcão 2" junto à senha, na lista e na voz', sw('mostrarBalcao', t.mostrarBalcao))}
+        ${campo('Chamadas anteriores', '', sw('mostrarLista', t.mostrarLista))}
+        ${t.mostrarLista ? campo('Quantas', '', range('nLista', t.nLista, 1, 8, ''), true) : ''}
+        ${campo('Título da senha atual', '', `<input data-tk="tituloAtual" value="${esc(t.tituloAtual)}" style="width:180px">`)}
+        ${t.mostrarLista ? campo('Título das anteriores', '', `<input data-tk="tituloLista" value="${esc(t.tituloLista)}" style="width:180px">`) : ''}
+        ${campo('Filas', 'Barra inferior com o nome e a cor de cada fila', sw('mostrarFilas', t.mostrarFilas))}
+        ${t.mostrarFilas ? campo('Pessoas em espera', 'Ex.: "3 em espera"', sw('mostrarPessoas', t.mostrarPessoas !== false), true) : ''}
+        ${t.mostrarFilas ? campo('Tempo estimado de espera', 'Ex.: "~8 min"', sw('mostrarEspera', t.mostrarEspera), true) : ''}
+        ${campo('QR code "tire a senha no telemóvel"', cfg.senhaRemota ? '' : 'Ative a senha pelo telemóvel em Filas e atendimento', sw('mostrarQr', t.mostrarQr))}
+        ${campo('Relógio e data', '', sw('mostrarRelogio', t.mostrarRelogio))}
+        ${campo('Mensagem da loja', 'Rodapé animado / texto de boas-vindas', sw('mostrarMensagem', t.mostrarMensagem))}
+        ${campo('Nome e logótipo', '', sw('mostrarMarca', t.mostrarMarca))}`}
+      </div>
+`,
+      chamada: `      ${sinal ? '' : `<div class="card"><h3>${icone('sino')} Quando uma senha é chamada</h3>
+        ${campo('Destaque em ecrã inteiro', 'Desligado: o painel pisca em vez de ocupar o ecrã', sw('destaque', t.destaque))}
+        ${t.destaque ? campo('Duração do destaque', '', range('destaqueSeg', t.destaqueSeg, 2, 20, 's'), true) : ''}
+        ${campo('Sinal sonoro', '', sw('som', t.som))}
+        ${campo('Anúncio por voz', '', sw('voz', t.voz))}
+        ${t.voz ? campo('Tipo de voz', t.vozTipo === 'aparelho' ? 'A voz do próprio aparelho (soa mais robótica)' : est?.loja?.vozOnline ? 'Voz humana natural, gerada online' : '⚠ Voz online por configurar pelo fornecedor: usa-se a do aparelho', seg('vozTipo', t.vozTipo, [['online', '✨ Natural (online)'], ['aparelho', 'Do aparelho']]), true) : ''}
+        ${t.voz ? campo('Voz', '', seg('vozGenero', t.vozGenero, [['feminina', 'Feminina'], ['masculina', 'Masculina']]), true) : ''}
+        ${t.voz ? campo('Velocidade', '', range('vozVelocidade', t.vozVelocidade, 70, 120, '%'), true) : ''}
+        ${t.voz ? campo('O que a voz diz', 'Use {senha}, {balcao} e {fila}', `<input data-tk="textoVoz" value="${esc(t.textoVoz)}" style="width:240px">`, true) : ''}
+        ${t.voz ? `<div style="padding:6px 0 4px"><button class="btn ghost sm" id="bOuvirVoz">▶ Ouvir exemplo</button></div>` : ''}
+        ${t.voz ? campo('Repetir', '', seg('repetirVoz', t.repetirVoz, [[1, '1×'], [2, '2×'], [3, '3×']]), true) : ''}
+      </div>`}
+`,
+      extras: `
+      <div class="card"><h3>📰 Faixa em baixo</h3>
+        ${campo('Mostra', 'Passa sempre, ao mesmo tempo que as senhas e os conteúdos', seg('faixaTipo', t.faixa.tipo, [['nenhuma', 'Nada'], ['mensagem', 'Mensagem'], ['noticias', 'Notícias'], ['ambos', 'As duas']]))}
+        ${['noticias', 'ambos'].includes(t.faixa.tipo) ? campo('Fonte das notícias', '', `<select data-tz="faixa.fonte" style="width:180px">${FONTES_RSS.map(([n, u]) => `<option value="${esc(u)}" ${t.faixa.fonte === u ? 'selected' : ''}>${esc(n)}</option>`).join('')}${FONTES_RSS.some(f => f[1] === t.faixa.fonte) ? '' : `<option selected value="${esc(t.faixa.fonte)}">Outra</option>`}</select>`, true) : ''}
+        ${t.faixa.tipo !== 'nenhuma' ? `<p class="muted" style="font-size:12.5px">A mensagem edita-se em Aparência → Marca.</p>` : ''}
+      </div>
+      ${t.layout !== 'senhas' ? `<div class="card"><h3>📌 Canto do ecrã</h3>
+        ${campo('Mostra', 'Por cima dos conteúdos', seg('cantoTipo', t.canto.tipo, [['nenhum', 'Nada'], ['tempo', '🌤 Tempo'], ['relogio', '🕐 Hora'], ['qr', 'QR'], ['logo', 'Logo']]))}
+        ${t.canto.tipo === 'tempo' ? campo('Localidade', '', `<input data-tz="canto.cidade" value="${esc(t.canto.cidade)}" placeholder="ex.: Braga">`, true) : ''}
+        ${t.canto.tipo !== 'nenhum' ? campo('Posição', '', seg('cantoPos', t.canto.posicao, [['sup-esq', '↖'], ['sup-dir', '↗'], ['inf-esq', '↙'], ['inf-dir', '↘']]), true) : ''}
+      </div>` : `<div class="card"><p class="muted" style="font-size:13.5px">O canto só existe nas disposições com conteúdos.</p></div>`}`,
+      conteudos: `
+      ${t.layout !== 'senhas' ? `<div class="card"><h3>🖼️ Imagens</h3>
+        ${campo('Ajuste', 'Esticar ocupa a zona toda, sem barras', seg('ajusteImagens', t.ajusteImagens, [['esticar', 'Esticar'], ['preencher', 'Preencher'], ['inteira', 'Inteira'], ['cada', 'Por imagem']]))}
+        <div class="muted" style="font-size:13px;padding-top:4px">📐 Para ficar perfeito, faça as imagens com <b style="color:var(--ink)">${tamanhoZona(t).join(' × ')} px</b> (tamanho da zona de conteúdos desta TV).</div>
+      </div>` : ''}
+      ${t.layout !== 'senhas' ? `<div class="card" style="grid-column:1/-1"><h3>${icone('imagem')} Conteúdos nesta TV</h3>
+        ${campo('Que conteúdos passam aqui', 'Os horários de cada conteúdo definem-se em Conteúdos TV', seg('conteudosModo', t.conteudos ? 'escolher' : 'todos', [['todos', 'Todos'], ['escolher', 'Escolher']]))}
+        ${t.conteudos ? `<div class="cont-lista" id="contLista">${cfg.media.map(m => `<div class="cont-item ${t.conteudos.includes(m.id) ? 'on' : ''}" data-cont="${esc(m.id)}" title="${esc(m.nome)}"><span class="ck">✓</span></div>`).join('') || '<p class="muted">Ainda não há conteúdos carregados.</p>'}</div>` : ''}
+      </div>` : ''}`,
+    };
+    $('tvForm').innerHTML = `<div class="ptabs" id="tvAbas">${abas.map(([id, n]) => `<button data-tvaba="${id}" class="${tvAba === id ? 'on' : ''}">${n}</button>`).join('')}</div>` + ABAS[tvAba];
+    if (t.conteudos) cfg.media.forEach(m => { const el = $('tvForm').querySelector(`[data-cont="${CSS.escape(m.id)}"]`); if (el) el.prepend(criarSlide(m)); });
+  }
+  function guardarTvs(rerender = true) {
+    if (rerender) renderTvForm();
+    $('tvGuardado').innerHTML = '<span class="spin" style="width:12px;height:12px;border-width:2px"></span> A guardar…';
+    clearTimeout(tvGT); tvGT = setTimeout(async () => {
+      try { const r = await api('config', { tvs: cfg.tvs }); cfg.tvs = r.tvs; renderTvTabs(); $('tvGuardado').innerHTML = `${icone('check')} Guardado · TV atualizada`; }
+      catch (e) { $('tvGuardado').textContent = ''; toast(e.message, true); }
+    }, 350);
+  }
+  $('tvTabs').onclick = e => { const b = e.target.closest('[data-tv]'); if (!b) return; tvSel = b.dataset.tv; renderTvTabs(); renderTvForm(); carregarFrame(); };
+  $('bNovaTv').onclick = () => {
+    const id = String(Math.max(0, ...cfg.tvs.map(t => +t.id || 0)) + 1);
+    cfg.tvs.push({ ...cfg.tvs[0], id, nome: `TV ${id}`, layout: cfg.tvs[0].layout }); tvSel = id; renderTvTabs(); guardarTvs(); setTimeout(carregarFrame, 600);
+  };
+  $('tvForm').addEventListener('change', e => { const z = e.target.dataset.tz; if (!z) return; const [a, b] = z.split('.'); tvAtual()[a][b] = e.target.value; guardarTvs(false); });
+  $('tvForm').addEventListener('input', e => {
+    const k = e.target.dataset.tk; if (!k || e.target.type === 'checkbox') return;
+    const t = tvAtual(); t[k] = e.target.type === 'range' ? +e.target.value : e.target.value;
+    if (k === 'orientacao') escalarFrame();
+    const v = $('tvForm').querySelector(`[data-val="${k}"]`); if (v) v.textContent = e.target.value + (k === 'largura' || k === 'vozVelocidade' ? '%' : k === 'destaqueSeg' ? 's' : '');
+    guardarTvs(false);
+  });
+  $('tvForm').addEventListener('change', e => { const k = e.target.dataset.tk; if (k && e.target.type === 'checkbox') { tvAtual()[k] = e.target.checked; guardarTvs(); } });
+  $('tvForm').addEventListener('click', e => {
+    const ab = e.target.closest('[data-tvaba]'); if (ab) { tvAba = ab.dataset.tvaba; return renderTvForm(); }
+    const t = tvAtual();
+    const sg = e.target.closest('[data-tseg]');
+    if (sg) {
+      const k = sg.dataset.tseg, v = sg.dataset.v;
+      if (k === 'conteudosModo') t.conteudos = v === 'todos' ? null : (t.conteudos || cfg.media.map(m => m.id));
+      else if (k === 'faixaTipo') t.faixa.tipo = v;
+      else if (k === 'cantoTipo') t.canto.tipo = v;
+      else if (k === 'cantoPos') t.canto.posicao = v;
+      else t[k] = k === 'repetirVoz' ? +v : v;
+
+      return guardarTvs();
+    }
+    const tt = e.target.closest('[data-tvtipo]');
+    if (tt) {
+      const so = tt.dataset.tvtipo === 'conteudos';
+      if (so === (t.layout === 'sinalizacao')) return;
+      if (so) { t.layoutAntes = t.layout; t.layout = 'sinalizacao'; } else t.layout = t.layoutAntes && t.layoutAntes !== 'sinalizacao' ? t.layoutAntes : 'dividido';
+      $('bTestar').hidden = so; guardarTvs(); return setTimeout(carregarFrame, 500);
+    }
+    const fc = e.target.closest('[data-tfila]');
+    if (fc) { const f = fc.dataset.tfila; t.filas = t.filas.includes(f) ? t.filas.filter(x => x !== f) : [...t.filas, f]; if (t.filas.length === cfg.filas.length) t.filas = []; return guardarTvs(); }
+    const ct = e.target.closest('[data-cont]');
+    if (ct) { const id = ct.dataset.cont; t.conteudos = t.conteudos.includes(id) ? t.conteudos.filter(x => x !== id) : [...t.conteudos, id]; return guardarTvs(); }
+    if (e.target.closest('#bApagarTv')) {
+      if (!confirm(`Apagar "${t.nome}"? A TV que usar este endereço passa a mostrar a TV principal.`)) return;
+      cfg.tvs = cfg.tvs.filter(x => x.id !== t.id); tvSel = cfg.tvs[0].id; renderTvTabs(); guardarTvs(); carregarFrame();
+    }
+  });
+
+  // ---------- Conteúdos TV
+  const b64 = f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(f); });
+  const fmtBytes = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+  const ZONA = 1230 / 920;
+  const SVG_AJ = '<svg viewBox="0 0 16 12"><rect x=".5" y=".5" width="15" height="11" rx="2" fill="none" stroke="currentColor" opacity=".5"/><rect x="4" y="2.5" width="8" height="7" rx="1" fill="currentColor"/></svg>';
+  const SVG_PR = '<svg viewBox="0 0 16 12"><rect x=".5" y=".5" width="15" height="11" rx="2" fill="currentColor"/></svg>';
+  $('bPrev').innerHTML = `${icone('play')} Pré-visualizar`;
+  $('bAbrirTv').innerHTML = `${icone('externo')} Abrir TV`; $('bAbrirTv').href = `/tv?loja=${LOJA}`;
+  $('infoIc').innerHTML = icone('tv');
+  $('dropIc').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>';
+
+  function estadoMedia(m) { return m.ativo === false ? ['desl', 'Desativado'] : mediaAtiva(m) ? ['agora', '▶ A passar agora'] : ['fora', 'Fora de horário']; }
+  function resumoTv() {
+    const tvsC = cfg.tvs.filter(t => t.layout !== 'senhas');
+    $('tamIdeal').textContent = tvsC.length ? 'Tamanho ideal: ' + tvsC.map(t => `${tvsC.length > 1 ? t.nome + ' ' : ''}${tamanhoZona(t).join(' × ')} px`).join(' · ') + '.' : 'Tamanho ideal: 1920 × 1080 px.';
+    const ag = cfg.media.filter(m => mediaAtiva(m));
+    $('nTot').textContent = cfg.media.length; $('nAgora').textContent = ag.length;
+    $('nCiclo').textContent = ag.some(eVideo) ? fmtTempo(ag.filter(m => !eVideo(m)).reduce((s, m) => s + m.duracao, 0)) + ' + vídeos' : fmtTempo(ag.reduce((s, m) => s + m.duracao, 0));
+  }
+  function renderMedias() {
+    resumoTv();
+    if (!cfg.media.length) { $('tMedias').innerHTML = '<div class="card vazioTv"><div style="font-size:34px">📺</div><b>Ainda sem conteúdos</b><p style="margin-top:6px">A TV mostra o nome e a mensagem da loja com um fundo animado na cor da marca.</p></div>'; return; }
+    $('tMedias').innerHTML = cfg.media.map((m, i) => {
+      const [cls, txt] = estadoMedia(m), v = eVideo(m);
+      const diasSel = m.dias?.length ? m.dias : [0, 1, 2, 3, 4, 5, 6];
+      const wg = m.tipo === 'widget', tw = wg ? (TIPOS_WIDGET[m.widget.tipo] || ['', 'Widget']) : null;
+      const meta = m.tipo === 'direto' ? `📡 Emissão em direto · ${m.url}` : wg ? `${tw[0]} Widget · ${tw[1]}${m.widget.local ? ' · ' + m.widget.local : ''}` : [v ? 'Vídeo' : 'Imagem', m.largura ? `${m.largura} × ${m.altura}` : '', m.bytes ? fmtBytes(m.bytes) : ''].filter(Boolean).join(' · ');
+      return `<div class="mrow ${m.ativo === false ? 'off' : ''}" draggable="true" data-i="${i}">
+        <div class="pega" title="Arraste para reordenar">⠿</div>
+        <div class="thumb" data-thumb="${i}"><span class="ordem">${i + 1}</span></div>
+        <div class="mcorpo">
+          <div class="mtopo"><input class="nome" data-k="nome" data-i="${i}" value="${esc(m.nome)}" title="Nome (só para si)"><span class="estado-m ${cls}">${txt}</span></div>
+          <div class="mmeta">${esc(meta)}</div>
+          <div class="mctrl">
+            ${wg ? `<div class="grp"><label>Widget</label><button class="btn sm" data-wedit="${i}">✏️ Editar conteúdo</button></div>` : ''}
+            <div class="grp" ${wg || m.tipo === 'direto' ? 'hidden' : ''}><label>Ajuste <span class="muted" style="font-weight:400">(se a TV usar "Por imagem")</span></label><div class="seg"><button data-aj="esticar" data-i="${i}" class="${m.ajuste === 'esticar' ? 'on' : ''}">Esticar</button><button data-aj="preencher" data-i="${i}" class="${m.ajuste === 'preencher' ? 'on' : ''}">${SVG_PR}Preencher</button><button data-aj="ajustar" data-i="${i}" class="${m.ajuste === 'ajustar' ? 'on' : ''}">${SVG_AJ}Inteira</button></div></div>
+            ${m.tipo === 'direto' ? `<div class="grp"><label>Som da emissão</label><label class="switch"><input type="checkbox" data-k="som" data-i="${i}" ${m.som ? 'checked' : ''}><span></span></label></div>` : ''}
+            <div class="grp"><label>Duração</label>${v ? '<div class="dur"><span>até o vídeo terminar</span></div>' : `<div class="dur"><input type="number" min="3" max="300" data-k="duracao" data-i="${i}" value="${m.duracao}"><span>seg.</span></div>`}</div>
+            <div class="grp"><label>Horário</label><div class="hor"><input type="time" data-k="de" data-i="${i}" value="${esc(m.de)}"><span>até</span><input type="time" data-k="ate" data-i="${i}" value="${esc(m.ate)}"></div></div>
+            <div class="grp"><label>Dias</label><div class="dias">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button data-dia="${d}" data-i="${i}" class="${diasSel.includes(d) ? 'on' : ''}" title="${DIAS[d]}">${DIAS[d][0]}</button>`).join('')}</div></div>
+            <div class="macoes">
+              <label class="switch" title="Ativar / desativar"><input type="checkbox" data-k="ativo" data-i="${i}" ${m.ativo !== false ? 'checked' : ''}><span></span></label>
+              <button class="btn line sm" data-mv="-1" data-i="${i}" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn line sm" data-mv="1" data-i="${i}" title="Descer" ${i === cfg.media.length - 1 ? 'disabled' : ''}>↓</button>
+              <button class="btn line sm" data-del="${i}" title="Remover">${icone('x')}</button>
+            </div>
+          </div>
+        </div></div>`;
+    }).join('');
+    cfg.media.forEach((m, i) => { const t = $('tMedias').querySelector(`[data-thumb="${i}"]`); const s = criarSlide(m); s.classList.add('on'); t.prepend(s); });
+  }
+  // Gravação automática (com indicador)
+  let gT;
+  function guardarMedia(render = true) {
+    if (render) renderMedias(); else resumoTv();
+    $('guardado').innerHTML = '<span class="spin" style="width:12px;height:12px;border-width:2px"></span> A guardar…';
+    clearTimeout(gT); gT = setTimeout(async () => {
+      try { const r = await api('config', { media: cfg.media }); cfg.media = r.media; $('guardado').innerHTML = `${icone('check')} Guardado · TVs atualizadas`; }
+      catch (e) { $('guardado').textContent = ''; toast(e.message, true); }
+    }, 450);
+  }
+  $('tMedias').addEventListener('input', e => {
+    const { k, i } = e.target.dataset; if (k == null || k === 'ativo' || k === 'som') return;
+    let v = e.target.value; if (k === 'duracao') { v = +v; if (!(v >= 3)) return; }
+    cfg.media[i][k] = v; guardarMedia(k === 'de' || k === 'ate' ? true : false);
+  });
+  $('tMedias').addEventListener('change', e => {
+    const { k, i } = e.target.dataset;
+    if (k === 'ativo') { cfg.media[i].ativo = e.target.checked; guardarMedia(); }
+    if (k === 'som') { cfg.media[i].som = e.target.checked; guardarMedia(); }
+    if (k === 'de' || k === 'ate') { const m = cfg.media[i]; if ((m.de && !m.ate) || (!m.de && m.ate)) toast('Indique a hora de início e de fim (ou deixe ambas vazias para todo o dia)'); }
+  });
+  $('bDireto').onclick = () => {
+    $('mLojaC').innerHTML = `<h3>📡 Emissão em direto</h3>
+      <div class="campo" style="display:block"><label class="lbl">Nome</label><input id="dtNome" placeholder="ex.: Canal de notícias"></div>
+      <div class="campo" style="display:block"><label class="lbl">Endereço da emissão (.m3u8 ou vídeo)</label><input id="dtUrl" placeholder="https://…/playlist.m3u8"></div>
+      <div class="form" style="grid-template-columns:1fr 1fr;align-items:end"><div><label class="lbl">Tempo no ecrã antes de passar ao conteúdo seguinte</label><select id="dtDur"><option value="300">5 min</option><option value="600" selected>10 min</option><option value="1800">30 min</option><option value="86400">Sempre (se for o único conteúdo)</option></select></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="dtSom"> Com som</label></div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Use apenas emissões que tenha direito a mostrar. A transmissão de canais de televisão num espaço comercial pode estar sujeita a licenças de direitos de autor. Funciona nas TVs Android, Samsung e LG e nos PCs com o leitor HLS instalado.</p>
+      <div class="bts"><button class="btn ghost" id="dtCancel">Cancelar</button><button class="btn" id="dtOk">Adicionar</button></div>`;
+    $('mLoja').classList.add('on'); $('dtCancel').onclick = fecharML;
+    $('dtOk').onclick = async () => {
+      try { await api('direto', { nome: $('dtNome').value || 'Emissão em direto', url: $('dtUrl').value.trim(), som: $('dtSom').checked, duracao: +$('dtDur').value });
+        fecharML(); toast('📡 Emissão adicionada'); cfg = await api('config'); renderMedias(); } catch (e) { toast(e.message, true); }
+    };
+  };
+  $('tMedias').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+    if (b.dataset.wedit != null) { abrirWidget(cfg.media[+b.dataset.wedit]); return; }
+    if (b.dataset.aj) { cfg.media[i].ajuste = b.dataset.aj; guardarMedia(); }
+    else if (b.dataset.dia != null) {
+      const m = cfg.media[i], d = +b.dataset.dia, set = new Set(m.dias?.length ? m.dias : [0, 1, 2, 3, 4, 5, 6]);
+      set.has(d) ? set.delete(d) : set.add(d);
+      if (!set.size) return toast('Escolha pelo menos um dia', true);
+      m.dias = set.size === 7 ? [] : [...set]; guardarMedia();
+    } else if (b.dataset.mv) { const j = i + +b.dataset.mv; [cfg.media[i], cfg.media[j]] = [cfg.media[j], cfg.media[i]]; guardarMedia(); }
+    else if (b.dataset.del != null) { if (!confirm(`Remover "${cfg.media[+b.dataset.del].nome}" das TVs?`)) return; cfg.media.splice(+b.dataset.del, 1); guardarMedia(); }
+  });
+  // Arrastar para reordenar
+  let arrI = null;
+  $('tMedias').addEventListener('dragstart', e => { const r = e.target.closest('.mrow'); if (!r || e.target.closest('input')) return; arrI = +r.dataset.i; r.classList.add('arrastar'); e.dataTransfer.effectAllowed = 'move'; });
+  $('tMedias').addEventListener('dragend', () => { arrI = null; document.querySelectorAll('.mrow').forEach(r => r.classList.remove('arrastar', 'alvo')); });
+  $('tMedias').addEventListener('dragover', e => { const r = e.target.closest('.mrow'); if (arrI == null || !r) return; e.preventDefault(); document.querySelectorAll('.mrow').forEach(x => x.classList.toggle('alvo', x === r)); });
+  $('tMedias').addEventListener('drop', e => { const r = e.target.closest('.mrow'); if (arrI == null || !r) return; e.preventDefault(); e.stopPropagation();
+    const j = +r.dataset.i; if (j !== arrI) { const [m] = cfg.media.splice(arrI, 1); cfg.media.splice(j, 0, m); guardarMedia(); } });
+
+  // Otimização no navegador: redimensiona para no máx. 1920 px e comprime (WebP / JPEG)
+  async function otimizarImagem(f) {
+    if (f.type === 'image/gif' || f.type === 'image/svg+xml') return { blob: f, nome: f.name };
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d', { alpha: true }).drawImage(bmp, 0, 0, c.width, c.height);
+    let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86)), ext = '.webp';
+    if (!blob || blob.type !== 'image/webp') { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)); ext = '.jpg'; }
+    if (blob.size > f.size && k === 1) { blob = f; ext = '.' + f.name.split('.').pop(); } // já estava otimizada
+    return { blob, nome: f.name.replace(/\.[^.]+$/, '') + ext, largura: c.width, altura: c.height };
+  }
+  const dimVideo = f => new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok({ largura: v.videoWidth, altura: v.videoHeight }); URL.revokeObjectURL(v.src); }; v.onerror = () => ok({}); v.src = URL.createObjectURL(f); });
+  async function enviarFicheiros(files) {
+    files = [...files]; let ok = 0;
+    for (const [n, f] of files.entries()) {
+      $('enviando').innerHTML = `<div class="enviando"><span class="spin"></span>A otimizar e enviar ${files.length > 1 ? `${n + 1} de ${files.length}: ` : ''}${esc(f.name)}…</div>`;
+      try {
+        let d;
+        if (f.type.startsWith('video/')) { if (f.size > 30e6) throw new Error(`${f.name}: vídeo acima de 30 MB`); d = { blob: f, nome: f.name, ...(await dimVideo(f)) }; }
+        else if (f.type.startsWith('image/')) d = await otimizarImagem(f);
+        else throw new Error(`${f.name}: formato não suportado`);
+        const prop = d.largura && d.altura ? d.largura / d.altura : 0;
+        const ajuste = 'esticar'; // ocupa sempre a zona toda (o cliente faz a imagem à medida)
+        const item = await api('media', { nome: d.nome, titulo: f.name.replace(/\.[^.]+$/, ''), dados: await b64(d.blob), largura: d.largura, altura: d.altura, ajuste });
+        cfg.media.push(item); ok++;
+      } catch (e) { toast(e.message, true); }
+    }
+    $('enviando').innerHTML = ''; renderMedias();
+    if (ok) toast(`✓ ${ok} conteúdo${ok > 1 ? 's' : ''} enviado${ok > 1 ? 's' : ''} para as TVs`);
+  }
+  $('upload').onchange = e => { enviarFicheiros(e.target.files); e.target.value = ''; };
+  ['dragover', 'dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+  $('drop').addEventListener('drop', e => enviarFicheiros(e.dataTransfer.files));
+  setInterval(() => { if ((location.hash) === '#tv' && cfg) { document.querySelectorAll('.estado-m').forEach((el, i) => { const [c, t] = estadoMedia(cfg.media[i]); el.className = 'estado-m ' + c; el.textContent = t; }); resumoTv(); } }, 30000);
+
+  // ---------- Widgets (editor)
+  const FONTES_RSS = [['RTP Notícias', 'https://www.rtp.pt/noticias/rss'], ['Observador', 'https://observador.pt/feed/'], ['Público', 'https://feeds.feedburner.com/PublicoRSS'],
+    ['Jornal de Notícias', 'https://feeds.jn.pt/JN-Ultimas'], ['Notícias ao Minuto', 'https://www.noticiasaominuto.com/rss/ultima-hora']];
+  const MODELOS = {
+    anuncio: { nome: 'Promoção', duracao: 12, widget: { tipo: 'anuncio', tema: 'marca', etiqueta: 'Promoção', emoji: '🔥', titulo: 'Frango inteiro + batatas', texto: 'Só esta semana, para levar ou comer cá.', preco: '9,90 €' } },
+    menu: { nome: 'Menu do dia', duracao: 20, widget: { tipo: 'menu', tema: 'escuro', titulo: 'Menu do dia', subtitulo: 'Sopa + prato + bebida', rodape: 'Pergunte pelas opções vegetarianas', itens: [
+      { nome: 'Frango no carvão', desc: 'Com batata frita e salada', preco: '7,50 €', destaque: true }, { nome: 'Costeletas de porco', desc: 'Arroz de feijão', preco: '8,00 €' }, { nome: 'Bacalhau à Brás', desc: '', preco: '8,50 €' }] } },
+    contagem: { nome: 'Contagem', duracao: 10, widget: { tipo: 'contagem', tema: 'marca', titulo: 'A Black Friday começa em', alvo: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) + 'T09:00', fim: 'Já começou! 🎉' } },
+    social: { nome: 'Instagram', duracao: 10, widget: { tipo: 'social', tema: 'marca', rede: 'instagram', utilizador: '@asuaempresa', url: '', texto: 'Siga-nos para promoções exclusivas!' } },
+    horario: { nome: 'Horário', duracao: 10, widget: { tipo: 'horario', tema: 'escuro', titulo: 'Horário de funcionamento', nota: 'Encerramos nos feriados.', linhas: [
+      { dia: 'Segunda a sexta', horas: '11:00 – 22:00' }, { dia: 'Sábado', horas: '11:00 – 23:00' }, { dia: 'Domingo', horas: '11:00 – 15:00' }] } },
+    tempo: { nome: 'Meteorologia', duracao: 10, widget: { tipo: 'tempo', tema: 'marca', cidade: 'Lisboa' } },
+    noticias: { nome: 'Notícias', duracao: 20, widget: { tipo: 'noticias', tema: 'escuro', fonte: FONTES_RSS[0][1], nomeFonte: 'RTP Notícias', quantas: 5 } },
+  };
+  $('wgTipos').innerHTML = Object.keys(TIPOS_WIDGET).map(k => `<button data-novo="${k}" title="${esc(TIPOS_WIDGET[k][2])}">${TIPOS_WIDGET[k][0]} ${TIPOS_WIDGET[k][1]}</button>`).join('');
+  $('wgTipos').onclick = e => { const b = e.target.closest('[data-novo]'); if (b) abrirWidget(null, b.dataset.novo); };
+  let wgAtual = null;
+  function abrirWidget(item, tipoNovo) {
+    wgAtual = item ? JSON.parse(JSON.stringify(item)) : JSON.parse(JSON.stringify(MODELOS[tipoNovo]));
+    wgAtual.tipo = 'widget';
+    const w = wgAtual.widget, t = TIPOS_WIDGET[w.tipo];
+    $('wgTit').textContent = `${t[0]} ${item ? 'Editar' : 'Novo'}: ${t[1]}`;
+    const inp = (k, lbl, ph, tipo) => `<div class="wgF"><label class="lbl">${lbl}</label><input data-w="${k}" type="${tipo || 'text'}" value="${esc(w[k] == null ? '' : w[k])}" placeholder="${esc(ph || '')}"></div>`;
+    let h = `<div class="wgF2"><div class="wgF"><label class="lbl">Nome (só para si)</label><input data-g="nome" value="${esc(wgAtual.nome)}"></div>
+      <div class="wgF" style="max-width:120px"><label class="lbl">Duração (seg.)</label><input data-g="duracao" type="number" min="3" value="${wgAtual.duracao}"></div></div>
+      <div class="wgF"><label class="lbl">Cores</label><div class="seg">${[['marca', '🎨 Cor da marca'], ['escuro', '🌙 Escuro'], ['claro', '☀️ Claro']].map(([v, n]) => `<button data-tema="${v}" class="${w.tema === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+    if (w.tipo === 'anuncio') h += `<div class="wgF2">${inp('etiqueta', 'Etiqueta', 'ex.: Novidade')}${inp('emoji', 'Emoji', '🔥')}</div>${inp('titulo', 'Título', 'ex.: 2.º frango a metade do preço')}
+      <div class="wgF"><label class="lbl">Texto</label><textarea data-w="texto" rows="2">${esc(w.texto)}</textarea></div>${inp('preco', 'Preço / destaque (opcional)', 'ex.: 9,90 €')}`;
+    if (w.tipo === 'menu') h += `${inp('titulo', 'Título', 'Menu do dia')}${inp('subtitulo', 'Subtítulo', '')}<label class="lbl">Pratos / produtos</label><div id="wgItens"></div>
+      <button class="btn ghost sm" id="wgAddItem" style="margin-bottom:12px">+ Adicionar</button>${inp('rodape', 'Rodapé', '')}`;
+    if (w.tipo === 'contagem') h += `${inp('titulo', 'Título', 'A promoção começa em')}${inp('alvo', 'Data e hora', '', 'datetime-local')}${inp('fim', 'Mensagem quando chegar a hora', 'Já começou!')}`;
+    if (w.tipo === 'social') h += `<div class="wgF"><label class="lbl">Rede</label><select data-w="rede">${Object.keys(REDES).map(r => `<option value="${r}" ${w.rede === r ? 'selected' : ''}>${REDES[r][1]} ${REDES[r][0]}</option>`).join('')}</select></div>
+      ${inp('utilizador', 'Nome / @utilizador', '@asuaempresa')}${inp('url', 'Endereço (para o QR code)', 'https://instagram.com/asuaempresa')}${inp('texto', 'Texto', 'Siga-nos!')}`;
+    if (w.tipo === 'horario') h += `${inp('titulo', 'Título', 'Horário')}<label class="lbl">Dias e horas (o dia de hoje fica destacado: escreva os dias por extenso, ex. "Segunda a sexta")</label><div id="wgLinhas"></div>
+      <button class="btn ghost sm" id="wgAddLinha" style="margin-bottom:12px">+ Adicionar linha</button>${inp('nota', 'Nota', '')}`;
+    if (w.tipo === 'tempo') h += `${inp('cidade', 'Localidade', 'ex.: Braga, Viseu, Funchal')}<p class="muted" style="font-size:12.5px">${w.local ? '📍 ' + esc(w.local) + '. ' : ''}Dados da Open-Meteo, atualizados a cada 15 minutos.</p>`;
+    if (w.tipo === 'noticias') h += `<div class="wgF"><label class="lbl">Fonte</label><select id="wgFonteSel">${FONTES_RSS.map(([n, u]) => `<option value="${u}" ${w.fonte === u ? 'selected' : ''}>${n}</option>`).join('')}<option value="" ${FONTES_RSS.some(f => f[1] === w.fonte) ? '' : 'selected'}>Outra (endereço RSS)…</option></select></div>
+      ${inp('fonte', 'Endereço RSS', 'https://…/rss')}${inp('nomeFonte', 'Nome a mostrar', 'ex.: RTP Notícias')}${inp('quantas', 'Quantas notícias', '', 'number')}
+      <p class="muted" style="font-size:12.5px">Atualizado a cada 15 minutos. Se uma fonte deixar de funcionar, use o endereço RSS indicado no site do jornal.</p>`;
+    $('wgCampos').innerHTML = h;
+    pintarListas(); previewWidget(); $('wgModal').classList.add('on');
+  }
+  function pintarListas() {
+    const w = wgAtual.widget;
+    if ($('wgItens')) $('wgItens').innerHTML = w.itens.map((it, i) => `<div class="wgLinha"><input data-it="${i}" data-k="nome" value="${esc(it.nome)}" placeholder="Nome" style="flex:2">
+      <input data-it="${i}" data-k="desc" value="${esc(it.desc)}" placeholder="Descrição" style="flex:2"><input data-it="${i}" data-k="preco" value="${esc(it.preco)}" placeholder="Preço" style="width:90px;flex:none">
+      <label title="Destaque" style="margin:0"><input type="checkbox" data-it="${i}" data-k="destaque" ${it.destaque ? 'checked' : ''}> ★</label><button class="btn line sm" data-delit="${i}">✕</button></div>`).join('');
+    if ($('wgLinhas')) $('wgLinhas').innerHTML = w.linhas.map((l, i) => `<div class="wgLinha"><input data-ln="${i}" data-k="dia" value="${esc(l.dia)}" placeholder="Dia(s)"><input data-ln="${i}" data-k="horas" value="${esc(l.horas)}" placeholder="Horas"><button class="btn line sm" data-delln="${i}">✕</button></div>`).join('');
+  }
+  let pvT;
+  function previewWidget() {
+    clearTimeout(pvT); pvT = setTimeout(() => {
+      const w = wgAtual.widget, dinamico = w.tipo === 'tempo' || w.tipo === 'noticias';
+      $('wgEcra').innerHTML = '';
+      const sl = criarSlide(wgAtual.id && dinamico ? wgAtual : { ...wgAtual, id: '__prev' }); sl.classList.add('on'); $('wgEcra').appendChild(sl);
+      setTimeout(() => escalarWidget(sl), 20);
+      $('wgNotaPrev').textContent = dinamico && !wgAtual.id ? 'Os dados aparecem depois de guardar.' : 'Assim fica nas TVs, em qualquer tamanho de ecrã.';
+    }, 120);
+  }
+  $('wgCampos').addEventListener('input', e => {
+    const t = e.target, w = wgAtual.widget;
+    if (t.dataset.g) wgAtual[t.dataset.g] = t.dataset.g === 'duracao' ? +t.value : t.value;
+    else if (t.dataset.w) w[t.dataset.w] = t.dataset.w === 'quantas' ? +t.value : t.value;
+    else if (t.dataset.it != null) w.itens[+t.dataset.it][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+    else if (t.dataset.ln != null) w.linhas[+t.dataset.ln][t.dataset.k] = t.value;
+    if (t.dataset.w === 'cidade') { delete w.lat; delete w.lon; }
+    if (t.dataset.w === 'utilizador' && w.rede === 'instagram' && !t.closest('.wgCaixa').querySelector('[data-w=url]').value) { /* QR usa o @ automaticamente */ }
+    previewWidget();
+  });
+  $('wgCampos').addEventListener('change', e => {
+    if (e.target.id === 'wgFonteSel') { const o = e.target.selectedOptions[0]; if (o.value) { wgAtual.widget.fonte = o.value; wgAtual.widget.nomeFonte = o.textContent; abrirWidget(wgAtual); } }
+  });
+  $('wgCampos').addEventListener('click', e => {
+    const w = wgAtual.widget, b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tema) { w.tema = b.dataset.tema; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); previewWidget(); }
+    if (b.id === 'wgAddItem') { w.itens.push({ nome: '', desc: '', preco: '' }); pintarListas(); }
+    if (b.id === 'wgAddLinha') { w.linhas.push({ dia: '', horas: '' }); pintarListas(); }
+    if (b.dataset.delit != null) { w.itens.splice(+b.dataset.delit, 1); pintarListas(); previewWidget(); }
+    if (b.dataset.delln != null) { w.linhas.splice(+b.dataset.delln, 1); pintarListas(); previewWidget(); }
+  });
+  $('wgCancel').onclick = () => $('wgModal').classList.remove('on');
+  $('wgModal').onclick = e => { if (e.target === $('wgModal')) $('wgModal').classList.remove('on'); };
+  $('wgOk').onclick = async () => {
+    $('wgOk').disabled = true;
+    try {
+      const r = await api('widget', { id: wgAtual.id, nome: wgAtual.nome, duracao: wgAtual.duracao, widget: wgAtual.widget });
+      const i = cfg.media.findIndex(m => m.id === r.id); if (i >= 0) cfg.media[i] = r; else cfg.media.push(r);
+      $('wgModal').classList.remove('on'); renderMedias(); toast('✓ Widget enviado para as TVs');
+    } catch (er) { toast(er.message, true); } finally { $('wgOk').disabled = false; }
+  };
+
+  // Pré-visualização numa TV simulada
+  let rotPrev = null;
+  $('bPrev').onclick = () => {
+    $('prev').classList.add('on');
+    $('prevA').textContent = est?.chamadas[0]?.codigo || 'A012';
+    rotPrev = rotPrev || new Rotador($('prevZ'), null, n => $('prevVazio').hidden = n > 0);
+    rotPrev.chave = ''; rotPrev.definir(cfg.media);
+  };
+  const fecharPrev = () => { $('prev').classList.remove('on'); rotPrev?.parar(); };
+  $('prev').onclick = e => { if (e.target === $('prev') || e.target.closest('#prevFechar')) fecharPrev(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharPrev(); });
+  $('prevSeg').onclick = () => rotPrev?.proximo();
+
+  // ---------- Instalação
+  function renderInstal() {
+    if (!est) return setTimeout(renderInstal, 300);
+    const base = est.urlPublica;
+    $('iBase').textContent = base;
+    const itens = [
+      ['🖥️', 'PC da loja (servidor + kiosk)', null, `Instale o <b>Vez.exe</b>: arranca com o Windows e abre o kiosk em ecrã inteiro. Para um ecrã extra noutro PC (TV ou kiosk), instale o Vez.exe e escolha <b>Ecrã de outro servidor</b> com o endereço <code style="display:inline;padding:2px 6px">${esc(base)}</code>.`],
+      ...(SENHAS ? [['📱', 'Tablet do balcão', `/balcao?loja=${LOJA}`, 'Abra no Chrome do tablet → menu ⋮ → <b>Instalar app</b>. Entre com um utilizador <b>Funcionário</b> (Equipa e histórico).']] : []),
+      ['📺', 'TV ou kiosk extra', '/player', 'App <b>Vez Player</b> (Android/Safire, Samsung, LG) ou Chrome → <b>Instalar app</b>. Aparece um código: ative-o no Painel do fornecedor como TV ou Kiosk.'],
+      ...(SENHAS ? [['🪧', 'Cartaz da montra', `/entrar?loja=${LOJA}`, 'Imprima o QR: os clientes tiram senha no telemóvel, sem instalar nada.']] : []),
+    ];
+    $('iLista').innerHTML = itens.map(([ic, n, p, d]) => `<div class="card"><div style="font-size:30px">${ic}</div><h3 style="justify-content:center;margin:4px 0 6px">${n}</h3>
+      ${p ? `<img src="/qr.svg?d=${encodeURIComponent(base + p)}" alt=""><code>${esc(base + p)}</code>` : ''}<p class="muted" style="font-size:13px;line-height:1.5;text-align:left">${d}</p>
+      ${p ? `<a class="btn ghost sm" href="${esc(p)}" target="_blank" style="margin-top:10px">${icone('externo')} Abrir</a>` : ''}</div>`).join('');
+  }
+
+
+  // ---------- Lojas
+  async function carregarLojas() {
+    carregarComparacao().catch(() => {});
+    const l = await (await fetch('/api/lojas')).json();
+    const nomes = { restauracao: 'Restauração', farmacia: 'Farmácia', automovel: 'Stand automóvel', servicos: 'Serviços', saude: 'Saúde', outro: 'Outro' };
+    $('lLista').innerHTML = l.map(x => { const so = false;
+      return `<div class="card lojaCard"><div class="faixa" style="background:${esc(x.corMarca)}"></div><span class="pill">${esc(nomes[x.setor] || x.setor)}</span><h4>${esc(x.nome)}</h4>
+      <div class="links"><a class="btn sm" style="background:${esc(x.corMarca)};color:#fff" href="?loja=${encodeURIComponent(x.id)}#${so ? 'ecras' : 'painel'}">Gerir</a><a class="btn ghost sm" href="/balcao?loja=${encodeURIComponent(x.id)}" target="_blank">Balcão</a></div></div>`; }).join('');
+  }
+  $('bNova').onclick = async () => {
+    try { const d = await api('/api/lojas', { id: $('nId').value, nome: $('nNome').value, setor: $('nSetor').value, corMarca: $('nCor').value });
+      location.href = `?loja=${d.id}#atendimento`; } catch (e) { toast(e.message, true); }
+  };
+
+  const arrancar = () => ouvir(`/api/loja/${LOJA}/eventos?admin=1`, { estado: e => { renderPainel(e); renderOperacao(e); if ((location.hash || '#painel') === '#painel') carregarPrevisao(); }, alerta: novoAlerta }, lig);
+  setInterval(() => est && renderPainel(est), 5000);
+</script>
+</body>
+</html>

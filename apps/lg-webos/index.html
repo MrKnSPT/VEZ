@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vez Player</title>
+
+<script src="config.js"></script>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #07090f; color: #fff; font-family: Arial, sans-serif; cursor: none; }
+  #tv { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: none; background: #000; }
+  #msg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: table; text-align: center; }
+  #msg div { display: table-cell; vertical-align: middle; }
+  #msg b { display: block; font-size: 6vh; margin-bottom: 2vh; }
+  #msg span { font-size: 2.8vh; color: #b4bccb; }
+  #msg small { display: block; margin-top: 3vh; font-size: 2vh; color: #6f7a8f; }
+</style>
+</head>
+<body>
+<iframe id="tv" allow="autoplay; fullscreen" frameborder="0"></iframe>
+<div id="msg"><div><b id="t1">Vez Player</b><span id="t2">A ligar ao servidor…</span><small id="t3"></small></div></div>
+<script>
+/* Vez Player — LG webOS (código simples para browsers antigos de TVs) */
+(function () {
+  var SERV = (window.VEZ_SERVIDOR || '').replace(/\/+$/, '');
+  var tentativas = 0;
+  function el(id) { return document.getElementById(id); }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function limpar(s) { return String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48); }
+  function aleatorio(n) { var a = 'abcdefghijklmnopqrstuvwxyz0123456789', s = ''; for (var i = 0; i < n; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+
+  function obterInfo() {
+    // LG webOS: ID gerado na primeira execução e guardado no armazenamento da app
+    var id = ler('vez:id') || ('lg-' + aleatorio(24));
+    guardar('vez:id', id);
+    var m = navigator.userAgent.match(/Web0S|webOS[^;)]*/);
+    return { plataforma: 'webos', id: id, modelo: 'LG ' + (window.VEZ_MODELO || ''), hw: m ? m[0] : 'webOS' };
+  }
+
+  function iniciar() {
+    var info = obterInfo();
+    el('t3').textContent = SERV;
+    var url = SERV + '/player?plataforma=' + encodeURIComponent(info.plataforma) + '&id=' + encodeURIComponent(info.id)
+      + '&modelo=' + encodeURIComponent(info.modelo) + '&versao=' + encodeURIComponent(window.VEZ_VERSAO || '1.0.0') + '&hw=' + encodeURIComponent(info.hw);
+    // Verifica se o servidor responde antes de abrir (se não, mostra aviso e tenta de novo)
+    var x = new XMLHttpRequest();
+    x.open('GET', SERV + '/api/equip/ping?t=' + Date.now());
+    x.timeout = 12000;
+    x.onload = function () { tentativas = 0; el('msg').style.display = 'none'; el('tv').style.display = 'block'; el('tv').src = url; };
+    x.onerror = x.ontimeout = function () {
+      tentativas++;
+      var seg = Math.min(60, 10 * tentativas);
+      el('t1').textContent = 'Sem ligação ao servidor';
+      el('t2').textContent = 'A tentar novamente dentro de ' + seg + ' segundos…';
+      setTimeout(iniciar, seg * 1000);
+    };
+    x.send();
+  }
+  // Modo quiosque: ignora a tecla "voltar" do comando
+  document.addEventListener('keydown', function (e) { if (e.keyCode === 10009 || e.keyCode === 461 || e.keyCode === 8) { e.preventDefault(); } }, true);
+  window.onload = iniciar;
+})();
+</script>
+</body>
+</html>

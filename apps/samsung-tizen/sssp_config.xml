@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ficheiro para instalar o VezPlayer.wgt pelo URL Launcher dos monitores Samsung (SSSP).
+     Coloque este ficheiro e o VezPlayer.wgt na mesma pasta de um servidor web.
+     <size> = tamanho exato do VezPlayer.wgt em bytes. Suba <ver> sempre que publicar uma versão nova. -->
+<widget>
+  <ver>1.0.0</ver>
+  <size>0</size>
+  <widgetname>VezPlayer</widgetname>
+  <webtype>tizen</webtype>
+</widget>

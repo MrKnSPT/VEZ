@@ -1,0 +1,15 @@
+{
+  "name": "vez",
+  "version": "1.0.0",
+  "description": "Vez — gestão inteligente de filas (kiosk, balcão, TV, telemóvel, backoffice)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite --disable-warning=ExperimentalWarning server.js",
+    "demo": "node demo-dados.js",
+    "test": "node --experimental-sqlite --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "license": "UNLICENSED"
+}
