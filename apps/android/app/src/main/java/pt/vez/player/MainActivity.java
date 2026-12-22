@@ -59,6 +59,7 @@ import java.util.concurrent.TimeUnit;
 public class MainActivity extends Activity {
 
     private WebView web;
+    private ProxyLocal memoria; // TVs e kiosks: guarda conteúdos no armazenamento interno e funciona sem servidor
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int toquesVoltar = 0;
     private long primeiroToque = 0;
@@ -159,6 +160,12 @@ public class MainActivity extends Activity {
         }
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         if (androidId == null || androidId.length() < 8) androidId = "desconhecido" + Build.SERIAL;
+        // A TV/kiosk fala com a "memória" local (127.0.0.1), que vai ao servidor e guarda tudo para quando não houver ligação
+        try {
+            if (memoria == null) memoria = new ProxyLocal(new java.io.File(getFilesDir(), "vez-memoria"));
+            base = "http://127.0.0.1:" + memoria.iniciar(base);
+            memoria.setServidor(servidor());
+        } catch (Exception e) { /* sem memória local: liga diretamente ao servidor */ }
         web.loadUrl(base + "/player"
                 + "?tipo=" + (kiosk() ? "kiosk" : "tv")
                 + "&plataforma=android"
@@ -377,6 +384,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (memoria != null) memoria.parar();
         handler.removeCallbacksAndMessages(null);
         if (web != null) web.destroy();
         super.onDestroy();
