@@ -13,8 +13,8 @@ android {
     defaultConfig {
         minSdk 21            // Android 5.0+ (as Safire têm Android 9)
         targetSdk 34
-        versionCode 3
-        versionName "1.2.0"
+        versionCode 4
+        versionName "1.2.1"
         // Endereço por omissão (opcional). Se ficar este, a app pergunta o endereço na primeira vez.
         buildConfigField "String", "SERVIDOR", "\"https://vez.suaempresa.pt\""
     }

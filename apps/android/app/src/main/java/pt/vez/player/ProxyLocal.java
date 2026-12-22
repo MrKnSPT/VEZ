@@ -136,8 +136,15 @@ public class ProxyLocal {
     private void media(String nome, Map<String, String> h, OutputStream out) throws IOException {
         if (!nome.matches("[A-Za-z0-9._-]{1,120}")) { responder(out, 404, "text/plain", "nao encontrado".getBytes("UTF-8"), null); return; }
         File f = new File(dirMedia, nome);
-        if (!f.exists()) descarregar(nome);
-        if (!f.exists()) { responder(out, 504, "text/plain", "sem ligacao".getBytes("UTF-8"), null); return; }
+        if (!f.exists()) {
+            // Ainda não está na memória: passa já do servidor (a TV começa logo, mesmo vídeos grandes) e guarda em segundo plano
+            final String n = nome;
+            if (!emCurso.contains(nome)) descargas.execute(new Runnable() { public void run() { descarregar(n); } });
+            try {
+                HttpURLConnection c = abrir("GET", "/media/" + nome, h, null, 5000, 60000);
+                c.getResponseCode(); passarResposta(c, out, false); return;
+            } catch (IOException e) { responder(out, 504, "text/plain", "sem ligacao".getBytes("UTF-8"), null); return; }
+        }
         f.setLastModified(System.currentTimeMillis());
         long tam = f.length(), ini = 0, fim = tam - 1; boolean parcial = false;
         String r = h.get("range");
@@ -205,8 +212,8 @@ public class ProxyLocal {
     private void passarResposta(HttpURLConnection c, OutputStream out, boolean tempoReal) throws IOException {
         int code = c.getResponseCode();
         StringBuilder cab = new StringBuilder();
-        cab.append("HTTP/1.1 ").append(code).append(" OK\r\n");
-        for (String k : new String[]{"Content-Type", "Cache-Control", "Location", "Content-Disposition"}) {
+        cab.append("HTTP/1.1 ").append(code).append(code == 206 ? " Partial Content\r\n" : " OK\r\n");
+        for (String k : new String[]{"Content-Type", "Cache-Control", "Location", "Content-Disposition", "Content-Length", "Content-Range", "Accept-Ranges"}) {
             String v = c.getHeaderField(k);
             if (v != null) cab.append(k).append(": ").append(k.equals("Location") && v.startsWith(upstream) ? v.substring(upstream.length()) : v).append("\r\n");
         }
@@ -233,7 +240,7 @@ public class ProxyLocal {
         HttpURLConnection c = (HttpURLConnection) new URL(upstream + caminho).openConnection();
         c.setInstanceFollowRedirects(false); c.setConnectTimeout(ligar); c.setReadTimeout(ler); c.setUseCaches(false);
         c.setRequestMethod(metodo);
-        for (String k : new String[]{"content-type", "accept", "cookie", "user-agent", "accept-language"}) if (h.containsKey(k)) c.setRequestProperty(k, h.get(k));
+        for (String k : new String[]{"content-type", "accept", "cookie", "user-agent", "accept-language", "range"}) if (h.containsKey(k)) c.setRequestProperty(k, h.get(k));
         c.setRequestProperty("Accept-Encoding", "identity");
         if (corpo != null && corpo.length > 0) { c.setDoOutput(true); OutputStream o = c.getOutputStream(); o.write(corpo); o.close(); }
         return c;
